@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.superpowers/
+.claude/
+test-results/
+playwright-report/
+tools/.venv/
+__pycache__/
