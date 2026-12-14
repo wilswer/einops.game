@@ -275,7 +275,8 @@ are derived from it, so a level can't have a target nobody can reach.
 
 - Project layout, component structure, and the drag-and-drop implementation (a
   library or hand-written).
-- Exact visual styling beyond the mockup: colors, fonts, spacing, animations.
+- Exact visual styling beyond the mockup and the visual style note
+  (`2026-12-14-visual-style-design.md`, decided by the user): spacing and sizes.
 - The letter bitmap font and image rendering details.
 - Writing the levels themselves within the chapter plan above, including
   explanations and hints.

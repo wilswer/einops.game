@@ -47,6 +47,10 @@ Prettier; Python 3.11+ with `uv`, `einops>=0.8.2`, `numpy`, `pytest`, `ruff`.
   level) or `puzzle` (the rest). Puzzle levels never show the live result or the
   match indicator. Stars count every commit made; undo and reset don't give one
   back (spec: Learning and puzzle levels; added by the user 2026-12-14).
+- From Task 15d on, the look follows
+  `docs/superpowers/specs/2026-12-14-visual-style-design.md` (approved by the
+  user): operation colors, depth shaded inside pieces only, flat containers with
+  a soft tinted outline, and its text-color rule for contrast.
 - One commit per task on branch `build/v1`; messages end with the
   `Co-Authored-By` line from the session's attribution reminder.
 
@@ -991,6 +995,88 @@ as a problem. The committed-steps list still shows the steps left standing.
       PASS.
 - [ ] **Step 5: Commit** "feat: learning and puzzle levels; every commit
       counts".
+
+### Task 15c: Drag polish
+
+Added at the user's request. Placement hints show during a pointer drag, and a
+split or unsplit clears the selection. Done; the brief is in the plan's
+workspace (`task-15c-brief.md`).
+
+### Task 15d: Visual style
+
+Added at the user's request. The spec for this task is
+`docs/superpowers/specs/2026-12-14-visual-style-design.md`; its colors, depth
+rule, type, motion and text-color rule are exact values.
+
+**Files:** Create `src/app.css`, `src/ui/theme.ts`, `src/ui/TitleTiles.svelte`,
+`e2e/style.spec.ts`. Modify `package.json` (add `@fontsource-variable/fredoka`),
+`src/main.ts` (import the font and `app.css`), `src/App.svelte` (a header with
+the title tiles; global styles move to `app.css`), `src/ui/colors.ts`,
+`src/ui/ui.test.ts`, and the scoped CSS of every component in `src/ui/`.
+
+**Interfaces:**
+
+- Consumes: `Op` from `src/engine`; `ChapterFile` and level files from
+  `src/game/types.ts`; the components from Tasks 12–15c.
+- Produces:
+  `chapterColor(ops: Op[]): 'rearrange' | 'reduce' | 'repeat' | 'mixed'` in
+  `src/ui/theme.ts`, which is the op when `ops` (the union of a chapter's
+  `allowed_ops`) has exactly one entry, else `'mixed'`. Also
+  `contrast(fg: string, bg: string): number`, the WCAG 2 ratio for `#rrggbb`
+  colors. CSS custom properties in `app.css`: `--ink`, `--page`, `--dot`,
+  `--outline`, `--gold`, `--<family>`, `--<family>-dark`, `--<family>-tint` for
+  each of rearrange, reduce, repeat and mixed, `--piece-shade`, and
+  `--font-display`.
+- `originColor` returns `hsl(<hue> 90% 84%)`; the hue ramp and the `NO_ORIGIN`
+  gray are unchanged.
+- DOM additions: `title-tiles`, a link to `#/` with aria-label "einops.game"
+  holding six tiles e, i, n, o, p, s; `chapter-<id>` with `data-op="<family>"`;
+  `level-mode-<id>` reading "Learn" or "Puzzle"; `workspace` on the workspace's
+  container; `tensor-panel` on the container around each tensor view.
+
+- [ ] **Step 1: Write failing tests:**
+  - `ui.test.ts`:
+    - `chapterColor`: `['rearrange']` → `'rearrange'`, `['reduce']` →
+      `'reduce'`, `['repeat']` → `'repeat'`, `['rearrange', 'reduce']` →
+      `'mixed'`, `['rearrange', 'reduce', 'repeat']` → `'mixed'`.
+    - `text on filled pieces passes AA`: `contrast` ≥ 4.5 for white on `#4e60fa`
+      and `#7c4dff`, and for ink `#1f2a55` on `#ff8b42`, `#1fb57a`, `#ffc83d`
+      and each tint.
+    - `originColor(0, 24)` is `hsl(265 90% 84%)` and `originColor(23, 24)` is
+      `hsl(30 90% 84%)`.
+  - `style.spec.ts`:
+    - `the tile title links home on every page`: on `#/about` and
+      `#/level/shapes-01`, `title-tiles` holds six tiles reading e i n o p s;
+      clicking it shows the course map.
+    - `course map shows mode and chapter color`: `level-mode-shapes-01` reads
+      "Learn", `level-mode-merge-02` reads "Puzzle", and `chapter-shapes` has
+      `data-op="rearrange"`.
+    - `the display font ships with the site`: after `document.fonts.ready`,
+      `document.fonts.check('600 16px "Fredoka Variable"')` is true, and every
+      request the page made went to the preview server's origin.
+    - `pieces are shaded inside, containers are flat`: every layer of the
+      computed `box-shadow` of `chip-h`, `commit-btn` and `op-tab-rearrange`
+      contains `inset`; the computed `box-shadow` of every `tensor-panel` and of
+      `workspace` is `none`.
+    - `reduced motion turns animation off`: with
+      `page.emulateMedia({ reducedMotion: 'reduce' })`, the first title tile's
+      computed `animation-name` is `none`.
+    - `keyboard focus is visible`: Tab to `chip-h`; its computed `outline-style`
+      is not `none`.
+- [ ] **Step 2:** `npx vitest run src/ui` and `npm run e2e` → the new tests
+      FAIL.
+- [ ] **Step 3:** Implement. Tokens and base styles go in `app.css`, and each
+      component restyles with scoped CSS on top of them. The three animations
+      and their timing are in the spec for this task, and the mockup files it
+      names show the intended look.
+- [ ] **Step 4:** `npm test`, `npm run e2e`, `npm run check` and `npm run build`
+      → PASS. Record in the report the gzipped size of the built JS and CSS, and
+      the font file size.
+- [ ] **Step 5:** Take screenshots at 1280 × 900 and 820 × 1000 of the course
+      map, shapes-01, merge-02 with a step half built, a solved banner and
+      About. Save them in the plan's workspace (`shots-15d/`) and list the paths
+      in the report.
+- [ ] **Step 6: Commit** "style: colorful block theme".
 
 ### Task 16: Content, chapters 1–3
 
