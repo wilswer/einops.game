@@ -258,7 +258,8 @@ are derived from it, so a level can't have a target nobody can reach.
   levels) and commits it as a step; undo and reset are always available.
 - Every commit counts, on every level (decided by the user, 2026-12-14): undo
   and reset don't give a commit back. Commits made, not steps left standing, are
-  what's counted against par.
+  what's counted against par. Each visit to a level is a new attempt that starts
+  at 0 commits, and only the best result is saved (also decided by the user).
 - Stars: 3 at or under par, 2 at par + 1, 1 for any solve (counted in commits).
   On a one-step level: right on the first commit is 3 stars, one wrong commit
   first is 2, more is 1.
