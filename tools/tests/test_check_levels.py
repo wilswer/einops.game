@@ -114,6 +114,40 @@ def test_duplicate_id_across_courses_fails(tmp_path):
     assert any("a-01" in line and "duplicate" in line for line in problems)
 
 
+def test_par_two_level_with_one_step_solution_fails(tmp_path):
+    two = {
+        **GOOD,
+        "start": {"shape": [2, 3, 4], "axes": ["b", "h", "w"]},
+        "solution": [
+            {"op": "rearrange", "pattern": "b h w -> h b w"},
+            {"op": "rearrange", "pattern": "h b w -> h (b w)"},
+        ],
+    }
+    problems, _ = run(tmp_path, [two])
+    assert any(
+        "a-01" in line and "par is 2" in line and "1-step solution" in line
+        for line in problems
+    )
+
+
+def test_par_two_level_without_one_step_solution_passes(tmp_path):
+    two = {
+        **GOOD,
+        "start": {
+            "shape": [3, 4],
+            "axes": ["h", "w"],
+            "fill": {"values": [1, 2, 3, 6, 0, 0, 4, 4, 2, 2, 2, 2]},
+        },
+        "solution": [
+            {"op": "reduce", "pattern": "h w -> h", "reduction": "mean"},
+            {"op": "repeat", "pattern": "h -> h w", "sizes": {"w": 4}},
+        ],
+        "allowed_ops": ["reduce", "repeat"],
+    }
+    problems, _ = run(tmp_path, [two])
+    assert problems == []
+
+
 def test_cli_writes_identical_targets_twice(tmp_path):
     courses = tmp_path / "courses"
     # Listed out of order, so sorted keys differ from insertion order.

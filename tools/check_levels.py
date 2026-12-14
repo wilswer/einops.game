@@ -19,11 +19,14 @@ def write_targets(courses_dir: Path, assets_dir: Path, out: Path) -> int:
     """Check every course under courses_dir; write targets to out if clean."""
     problems: list[str] = []
     targets: dict[str, dict] = {}
+    warnings: list[str] = []
     seen: set[str] = set()
     for course_json in sorted(courses_dir.glob("*/course.json")):
-        p, t = check_course(course_json.parent, assets_dir, seen)
+        p, t = check_course(course_json.parent, assets_dir, seen, warnings)
         problems += p
         targets.update(t)
+    for line in warnings:
+        print(f"warning: {line}")
     for line in problems:
         print(line)
     if problems:

@@ -7,6 +7,8 @@ from pathlib import Path
 import einops
 import numpy as np
 
+from par_search import find_one_step
+
 TILE_CAP = 200
 PIXEL_CAP = 4096
 MAX_RANK = 4
@@ -62,7 +64,7 @@ def _load(path: Path):
     return json.loads(path.read_text())
 
 
-def _check_level(level_id, level, renderer, assets_dir, is_first, problems):
+def _check_level(level_id, level, renderer, assets_dir, is_first, problems, warnings):
     """Return the target dict for a level, or None if it could not be built."""
     p = problems.append
     start = level.get("start", {})
@@ -104,13 +106,27 @@ def _check_level(level_id, level, renderer, assets_dir, is_first, problems):
         check_size(f"step {i} result" if i < len(level["solution"]) else "target", x)
     if x.shape == x0.shape and np.array_equal(x, x0):
         p(f"level {level_id}: target equals start")
+    par = len(level.get("solution", []))
+    if par >= 2:
+        result = find_one_step(x0, x)
+        if result.found:
+            p(f"{level_id}: par is {par} but a 1-step solution exists: {result.found}")
+        elif not result.exhausted:
+            warnings.append(f"{level_id}: shorter-solution search hit its cap")
     return {"shape": list(x.shape), "values": x.reshape(-1).tolist()}
 
 
 def check_course(
-    course_dir: Path, assets_dir: Path, seen_ids: set[str] | None = None
+    course_dir: Path,
+    assets_dir: Path,
+    seen_ids: set[str] | None = None,
+    warnings: list[str] | None = None,
 ) -> tuple[list[str], dict[str, dict]]:
-    """Check one course folder. Returns (problems, {level_id: target})."""
+    """Check one course folder. Returns (problems, {level_id: target}).
+
+    Non-failing notes (search caps) are appended to `warnings` if given.
+    """
+    warnings = warnings if warnings is not None else []
     problems: list[str] = []
     targets: dict[str, dict] = {}
     seen = seen_ids if seen_ids is not None else set()
@@ -158,6 +174,7 @@ def check_course(
             assets_dir,
             lid in firsts,
             problems,
+            warnings,
         )
         if target is not None:
             targets[lid] = target
