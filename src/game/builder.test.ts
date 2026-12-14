@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addNewAxis,
   addUnit,
   createBuilder,
   elementaryAxes,
   move,
+  setOp,
+  setReduction,
   splitAxis,
   toStep,
   trayIds,
@@ -187,6 +190,9 @@ describe('builder: rearrange', () => {
     ]);
     unsplitAxis(s, 'w');
     toStep(s);
+    addNewAxis(s, 2, { to: 'gap', at: 0 });
+    setReduction(s, 'max');
+    setOp(s, 'reduce');
     expect(s).toEqual(before);
   });
 });
@@ -230,5 +236,242 @@ describe('splitAxis rejects', () => {
       ok: false,
       message: '2 × 2 × 3 = 12, but w has size 4.',
     });
+  });
+});
+
+function reducing(): BuilderState {
+  return createBuilder(AXES, 'reduce');
+}
+
+describe('builder: reduce', () => {
+  it('reduces with the bin', () => {
+    let s = reducing();
+    s = move(s, 'b', { to: 'bin' });
+    s = move(s, 'h', { to: 'gap', at: 0 });
+    s = move(s, 'w', { to: 'gap', at: 1 });
+    s = setReduction(s, 'max');
+    expect(toStep(s)).toEqual({
+      ok: true,
+      value: {
+        op: 'reduce',
+        pattern: 'b h w -> h w',
+        reduction: 'max',
+        sizes: {},
+      },
+    });
+  });
+
+  it('is incomplete until every axis is placed or binned', () => {
+    expect(toStep(reducing())).toEqual({
+      ok: false,
+      message: 'Put every axis in the output or the bin.',
+    });
+  });
+
+  it('reduces to a scalar', () => {
+    let s = reducing();
+    for (const id of ['b', 'h', 'w']) s = move(s, id, { to: 'bin' });
+    expect(toStep(s)).toMatchObject({
+      ok: true,
+      value: { pattern: 'b h w ->' },
+    });
+  });
+
+  it('allows an identity reduce with nothing binned', () => {
+    let s = reducing();
+    for (const id of ['b', 'h', 'w']) s = move(s, id, { to: 'gap', at: 99 });
+    expect(toStep(s)).toMatchObject({
+      ok: true,
+      value: { pattern: 'b h w -> b h w', reduction: 'mean' },
+    });
+  });
+
+  it('takes an axis back out of the bin', () => {
+    let s = move(reducing(), 'b', { to: 'bin' });
+    expect(trayIds(s)).toEqual(['h', 'w']);
+    s = move(s, 'b', { to: 'tray' });
+    expect(s.binned).toEqual([]);
+    expect(trayIds(s)).toEqual(['b', 'h', 'w']);
+    s = move(s, 'b', { to: 'bin' });
+    s = move(s, 'b', { to: 'gap', at: 0 });
+    expect(s.binned).toEqual([]);
+    expect(s.output.flat().map((e) => e.id)).toEqual(['b']);
+  });
+
+  it('moves a placed axis into the bin and bins an axis once', () => {
+    let s = move(reducing(), 'b', { to: 'gap', at: 0 });
+    s = move(s, 'b', { to: 'bin' });
+    s = move(s, 'b', { to: 'bin' });
+    expect(s.output).toEqual([]);
+    expect(s.binned).toEqual(['b']);
+  });
+
+  it('bins split parts, and unsplitting returns them', () => {
+    let s = split(reducing(), 'w', [
+      { name: 'w1', size: 2 },
+      { name: 'w2', size: null },
+    ]);
+    s = move(s, 'w1', { to: 'bin' });
+    s = unsplitAxis(s, 'w');
+    expect(s.binned).toEqual([]);
+    expect(trayIds(s)).toContain('w');
+  });
+
+  it('ignores the bin for units', () => {
+    const s = addUnit(reducing(), 0);
+    expect(move(s, s.output[0][0].id, { to: 'bin' })).toEqual(s);
+  });
+});
+
+describe('builder: repeat', () => {
+  function repeating(): BuilderState {
+    let s = createBuilder(AXES.slice(1), 'repeat');
+    s = move(s, 'h', { to: 'gap', at: 0 });
+    return move(s, 'w', { to: 'gap', at: 1 });
+  }
+  function add(
+    s: BuilderState,
+    size: number,
+    place: Parameters<typeof move>[2],
+  ) {
+    const r = addNewAxis(s, size, place);
+    if (!r.ok) throw new Error(r.message);
+    return r.value;
+  }
+
+  it('repeats with new axes', () => {
+    let s = add(repeating(), 3, { to: 'gap', at: 2 });
+    s = add(s, 2, { to: 'gap', at: 3 });
+    expect(toStep(s)).toEqual({
+      ok: true,
+      value: {
+        op: 'repeat',
+        pattern: 'h w -> h w r r2',
+        sizes: { r: 3, r2: 2 },
+      },
+    });
+  });
+
+  it('is incomplete until every axis is placed', () => {
+    expect(toStep(createBuilder(AXES, 'repeat'))).toEqual({
+      ok: false,
+      message: 'Place every axis in the output.',
+    });
+  });
+
+  it('does not count a new axis as one to place', () => {
+    const s = add(repeating(), 2, { to: 'gap', at: 0 });
+    expect(toStep(s)).toMatchObject({ ok: true });
+  });
+
+  it.each([0, 9, 2.5, -1, NaN])('rejects size %s', (size) => {
+    const s = repeating();
+    const before = structuredClone(s);
+    expect(addNewAxis(s, size, { to: 'gap', at: 0 })).toEqual({
+      ok: false,
+      message: 'Pick a size from 1 to 8.',
+    });
+    expect(s).toEqual(before);
+  });
+
+  it('only exists in repeat', () => {
+    expect(addNewAxis(fresh(), 2, { to: 'gap', at: 0 })).toEqual({
+      ok: false,
+      message: 'New axes only exist in repeat.',
+    });
+  });
+
+  it('must go in the output', () => {
+    for (const place of [{ to: 'tray' }, { to: 'bin' }] as const) {
+      expect(addNewAxis(repeating(), 2, place)).toEqual({
+        ok: false,
+        message: 'Put the new axis in the output.',
+      });
+    }
+  });
+
+  it('can join a group with input axes, not a unit', () => {
+    let s = add(repeating(), 2, { to: 'group', group: 0, index: 1 });
+    expect(toStep(s)).toMatchObject({
+      ok: true,
+      value: { pattern: 'h w -> (h r) w', sizes: { r: 2 } },
+    });
+    s = addUnit(repeating(), 0);
+    expect(addNewAxis(s, 2, { to: 'group', group: 0, index: 0 }).ok).toBe(
+      false,
+    );
+  });
+
+  it('skips names in use', () => {
+    let s = createBuilder(
+      [
+        { name: 'r', size: 2 },
+        { name: 'r2', size: 3 },
+      ],
+      'repeat',
+    );
+    s = add(s, 2, { to: 'gap', at: 0 });
+    expect(s.output[0][0].id).toBe('r3');
+    // Split parts block names too.
+    let t = split(createBuilder(AXES, 'repeat'), 'w', [
+      { name: 'r', size: 2 },
+      { name: 'r2', size: null },
+    ]);
+    t = add(t, 2, { to: 'gap', at: 0 });
+    expect(t.output[0][0].id).toBe('r3');
+  });
+
+  it('refuses a split part named like a new axis', () => {
+    const s = add(repeating(), 2, { to: 'gap', at: 0 });
+    expect(
+      splitAxis(s, 'w', [
+        { name: 'r', size: 2 },
+        { name: 'w2', size: null },
+      ]),
+    ).toEqual({ ok: false, message: 'r is already used.' });
+  });
+
+  it('deletes a new axis moved to the tray and ignores the bin', () => {
+    const s = add(repeating(), 2, { to: 'gap', at: 0 });
+    expect(move(s, 'r', { to: 'bin' })).toEqual(s);
+    const t = move(s, 'r', { to: 'tray' });
+    expect(t.output.flat().map((e) => e.id)).toEqual(['h', 'w']);
+    expect(trayIds(t)).toEqual([]);
+  });
+
+  it('moves a new axis like any chip', () => {
+    const s = add(repeating(), 2, { to: 'gap', at: 0 });
+    const t = move(s, 'r', { to: 'gap', at: 99 });
+    expect(toStep(t)).toMatchObject({ value: { pattern: 'h w -> h w r' } });
+  });
+});
+
+describe('setOp and setReduction', () => {
+  it('drops new axes when leaving repeat', () => {
+    let s = createBuilder(AXES.slice(1), 'repeat');
+    s = move(s, 'h', { to: 'gap', at: 0 });
+    const r = addNewAxis(s, 2, { to: 'group', group: 0, index: 1 });
+    if (!r.ok) throw new Error(r.message);
+    const t = setOp(r.value, 'rearrange');
+    expect(t.op).toBe('rearrange');
+    expect(t.output.flat().map((e) => e.id)).toEqual(['h']);
+    expect(trayIds(t)).toEqual(['w']);
+  });
+
+  it('returns binned axes to the tray when leaving reduce', () => {
+    const s = move(reducing(), 'b', { to: 'bin' });
+    const t = setOp(s, 'rearrange');
+    expect(t.binned).toEqual([]);
+    expect(trayIds(t)).toContain('b');
+  });
+
+  it('keeps everything else, and does nothing for the same op', () => {
+    const s = move(reducing(), 'h', { to: 'gap', at: 0 });
+    expect(setOp(s, 'reduce')).toEqual(s);
+    expect(setOp(s, 'repeat').output).toEqual(s.output);
+  });
+
+  it('sets the reduction', () => {
+    expect(setReduction(reducing(), 'min').reduction).toBe('min');
   });
 });

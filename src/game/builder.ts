@@ -3,7 +3,7 @@ import type { AxisInfo } from './types';
 
 export type Elem =
   | { kind: 'axis'; id: string } // id = elementary axis name (unsplit axis or split part)
-  | { kind: 'new'; id: string; size: number } // repeat only (Task 9)
+  | { kind: 'new'; id: string; size: number } // repeat only
   | { kind: 'unit'; id: string }; // printed as `1`; ids u1, u2, … are internal
 export interface SplitPart {
   name: string;
@@ -14,7 +14,7 @@ export interface BuilderState {
   axes: AxisInfo[]; // the current tensor's axes
   splits: Record<string, SplitPart[]>; // input axis name → parts
   output: Elem[][]; // groups in output order
-  binned: string[]; // reduce only (Task 9)
+  binned: string[]; // reduce only
   reduction: Reduction; // default "mean"
 }
 export type Place =
@@ -69,14 +69,18 @@ function dropIds(s: BuilderState, ids: Set<string>): BuilderState {
 const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max));
 
 export function move(s: BuilderState, id: string, place: Place): BuilderState {
-  // The bin arrives with reduce (Task 9).
-  if (place.to === 'bin') return s;
-
   const names = new Set(elementaryAxes(s).map((a) => a.name));
   const inOutput = s.output.flat().find((e) => e.id === id);
   const elem: Elem | undefined =
     inOutput ?? (names.has(id) ? { kind: 'axis', id } : undefined);
   if (!elem) return s;
+
+  if (place.to === 'bin') {
+    // Only elementary axes can be reduced away, and only while reducing.
+    if (s.op !== 'reduce' || elem.kind !== 'axis') return s;
+    const rest = dropIds(s, new Set([id]));
+    return { ...rest, binned: [...rest.binned, id] };
+  }
 
   const rest = dropIds(s, new Set([id]));
   if (place.to === 'tray') return rest;
@@ -98,6 +102,82 @@ export function move(s: BuilderState, id: string, place: Place): BuilderState {
     ...rest,
     output: rest.output.map((g, i) => (i === place.group ? group : g)),
   };
+}
+
+export const MAX_NEW_AXIS_SIZE = 8;
+
+/** Adds a new axis (repeat only) named r, r2, r3… at the given place. */
+export function addNewAxis(
+  s: BuilderState,
+  size: number,
+  place: Place,
+): Result<BuilderState> {
+  const fail = (message: string): Result<BuilderState> => ({
+    ok: false,
+    message,
+  });
+  if (!Number.isInteger(size) || size < 1 || size > MAX_NEW_AXIS_SIZE) {
+    return fail(`Pick a size from 1 to ${MAX_NEW_AXIS_SIZE}.`);
+  }
+  if (s.op !== 'repeat') return fail('New axes only exist in repeat.');
+  if (place.to === 'tray' || place.to === 'bin') {
+    return fail('Put the new axis in the output.');
+  }
+
+  const taken = new Set([
+    ...s.axes.map((a) => a.name),
+    ...elementaryAxes(s).map((a) => a.name),
+    ...s.output.flat().map((e) => e.id),
+  ]);
+  let id = 'r';
+  for (let n = 2; taken.has(id); n++) id = `r${n}`;
+  const elem: Elem = { kind: 'new', id, size };
+
+  if (place.to === 'gap') {
+    const at = clamp(place.at, s.output.length);
+    return {
+      ok: true,
+      value: {
+        ...s,
+        output: [...s.output.slice(0, at), [elem], ...s.output.slice(at)],
+      },
+    };
+  }
+  const target = s.output[place.group];
+  if (!target) return fail('Put the new axis in the output.');
+  if (target.some((e) => e.kind === 'unit')) {
+    return fail("A unit axis can't share a group.");
+  }
+  const index = clamp(place.index, target.length);
+  const group = [...target.slice(0, index), elem, ...target.slice(index)];
+  return {
+    ok: true,
+    value: {
+      ...s,
+      output: s.output.map((g, i) => (i === place.group ? group : g)),
+    },
+  };
+}
+
+export function setReduction(
+  s: BuilderState,
+  reduction: Reduction,
+): BuilderState {
+  return { ...s, reduction };
+}
+
+/** Switches the op; leaving repeat drops new axes, leaving reduce empties the bin. */
+export function setOp(s: BuilderState, op: Op): BuilderState {
+  if (op === s.op) return s;
+  let next: BuilderState = { ...s, op };
+  if (s.op === 'repeat') {
+    const gone = new Set(
+      s.output.flat().flatMap((e) => (e.kind === 'new' ? [e.id] : [])),
+    );
+    next = dropIds(next, gone);
+  }
+  if (s.op === 'reduce') next = { ...next, binned: [] };
+  return next;
 }
 
 export function addUnit(s: BuilderState, at: number): BuilderState {
@@ -143,7 +223,7 @@ export function splitAxis(
     ...s.axes
       .filter((a) => a.name !== axis)
       .flatMap((a) => s.splits[a.name]?.map((p) => p.name) ?? [a.name]),
-    ...s.output.flat().flatMap((e) => (e.kind === 'unit' ? [e.id] : [])),
+    ...s.output.flat().flatMap((e) => (e.kind === 'axis' ? [] : [e.id])),
   ]);
   for (const { name } of parts) {
     if (!isValidAxisName(name)) return fail(`${name} isn't a valid axis name.`);
@@ -190,7 +270,13 @@ function groupText(group: Elem[]): string {
 
 export function toStep(s: BuilderState): Result<Step> {
   if (trayIds(s).length > 0) {
-    return { ok: false, message: 'Place every axis in the output.' };
+    return {
+      ok: false,
+      message:
+        s.op === 'reduce'
+          ? 'Put every axis in the output or the bin.'
+          : 'Place every axis in the output.',
+    };
   }
   const left = s.axes
     .map((a) => {
