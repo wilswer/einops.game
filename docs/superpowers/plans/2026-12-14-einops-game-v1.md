@@ -26,7 +26,8 @@ Prettier; Python 3.11+ with `uv`, `einops>=0.8.2`, `numpy`, `pytest`, `ruff`.
   target test (Task 6) pass at every commit once they exist.
 - Static site only: no backend, accounts, analytics, or runtime network calls.
 - Out of scope: typed code input, `einsum`, `pack`/`unpack`, ellipsis `...` (the
-  parser rejects it with code `unsupported`), the GPT course, phones.
+  parser rejects it with code `unsupported`), the GPT course. Phones are in
+  scope from Task 18b (user decision 2026-12-14).
 - Every tensor is float. Copied Python builds float arrays (`np.arange(24.0)`,
   `np.array([...], dtype=float)`).
 - Tile levels: start, target and every intermediate of the reference solution
@@ -1078,6 +1079,14 @@ the title tiles; global styles move to `app.css`), `src/ui/colors.ts`,
       in the report.
 - [ ] **Step 6: Commit** "style: colorful block theme".
 
+### Task 15e: Visual polish
+
+Added at the user's request after the Task 15d review. The code bar holds only
+code, groups get a deeper tint, the empty result slot is dashed, tile numbers
+are 12px, the selection ring sits inside the chip, and there is no squish under
+reduced motion. Done; the brief is in the plan's workspace
+(`task-15e-brief.md`).
+
 ### Task 16: Content, chapters 1–3
 
 **Files:** Create the chapter 1–3 level files below; modify `course.json`;
@@ -1121,6 +1130,47 @@ Same steps as Task 16, for chapters 7–8. The images levels set
 `"renderer": "pixels"` and `"fill": { "image": "letters" }`. The par search must
 report no 1-step solution for multi-01 to multi-05. Commit "content: chapters
 7–8".
+
+### Task 18b: Phone support
+
+Added at the user's request; runs after the content so every level is checked.
+
+**Files:** Modify `playwright.config.ts` (a second project `phone` using
+`devices['iPhone 13']` that runs only `e2e/phone.spec.ts`, which the desktop
+project ignores), `src/ui/LevelScreen.svelte`, `src/ui/Workspace.svelte`,
+`src/ui/TensorView.svelte`, `src/ui/TileGrid.svelte`, `src/ui/PixelGrid.svelte`,
+`src/app.css`. Create `src/ui/TargetMini.svelte`, `e2e/phone.spec.ts`.
+
+**Interfaces:**
+
+- Produces: `target-mini`, a compact copy of the target that is sticky at the
+  top of the viewport on screens up to 600px wide once the full target panel has
+  scrolled out of view. Its tiles scale to fit the column, and its height is at
+  most 30% of the viewport. It is not rendered above 600px.
+- A tensor wider than its column scrolls inside its own panel
+  (`overflow-x: auto`); the page itself never scrolls sideways.
+
+- [ ] **Step 1: Write failing tests** (`phone.spec.ts`, phone project):
+  - `no level scrolls sideways`: for every level id in the course, open it;
+    `document.documentElement.scrollWidth` ≤ `window.innerWidth`.
+  - `the target stays in view while building`: on merge-02, scroll the
+    `workspace` into view; `target-mini` is visible inside the viewport.
+  - `tap to place solves shapes-01`: `tap` chip-w, `tap` output-zone, `tap`
+    chip-h, `tap` output-zone, `tap` commit-btn; the banner shows.
+  - `touch drag places a chip`: on shapes-01, dispatch `pointerdown`, two
+    `pointermove`s 30px apart and `pointerup` with `pointerType: 'touch'` from
+    chip-h to output-zone; `out-chip-h` exists, and `window.scrollY` is
+    unchanged by the drag.
+  - `tap targets are at least 44px tall`: every chip, op tab, `commit-btn`,
+    `undo-btn`, `reset-btn` and `hint-btn` on merge-02.
+- [ ] **Step 2:** `npm run e2e` → the new tests FAIL.
+- [ ] **Step 3:** Implement. Keep the desktop layout unchanged above 600px; the
+      desktop e2e suite must stay green unmodified.
+- [ ] **Step 4:** `npm test`, `npm run e2e`, `npm run check` → PASS. Take phone
+      screenshots of the course map, one level per chapter, and one solved
+      banner into the plan's workspace (`shots-18b/`), and list them in the
+      report.
+- [ ] **Step 5: Commit** "feat(ui): phone layout".
 
 ### Task 19: Ship check
 

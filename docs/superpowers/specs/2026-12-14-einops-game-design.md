@@ -44,7 +44,9 @@ worth solving, not drills.
 - The "sentence to next-token prediction" course (a tensor's path through a
   GPT). It's planned for later, so the course and level format must make it
   cheap to add, but it isn't built now.
-- Phones. Desktop first; tablets should work but aren't tested for.
+- ~~Phones.~~ Changed by the user (2026-12-14): phones are in scope, built after
+  the content. A phone layout keeps the target in view while building, touch
+  play is tested, and every level is checked at phone width.
 
 ## Anti-goals
 
