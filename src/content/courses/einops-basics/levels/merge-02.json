@@ -1,0 +1,11 @@
+{
+  "id": "merge-02",
+  "title": "Side by side",
+  "start": { "shape": [2, 3, 4], "axes": ["b", "h", "w"] },
+  "solution": [{ "op": "rearrange", "pattern": "b h w -> h (b w)" }],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "The target has 3 rows, like each slice, but its rows are 8 long: room for two slices side by side.",
+    "In each row of the target, the first 4 numbers come from one slice and the next 4 from the other. Which axis changes slower along that row?"
+  ]
+}

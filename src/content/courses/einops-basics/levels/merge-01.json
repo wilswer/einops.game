@@ -1,0 +1,12 @@
+{
+  "id": "merge-01",
+  "title": "Flatten",
+  "start": { "shape": [2, 3], "axes": ["h", "w"] },
+  "solution": [{ "op": "rearrange", "pattern": "h w -> (h w)" }],
+  "allowed_ops": ["rearrange"],
+  "intro": "Axes can be merged. Drop one chip onto another in the output and the two form a group, written in parentheses. A group is a single axis whose size is the product of its parts: a group of sizes 2 and 3 has size 6. Drop onto the right half of a chip to put the new axis after it, or onto the left half to put it before. The order inside the group matters: the first axis changes slowest, like the tens digit of a number, and the last changes fastest.",
+  "hints": [
+    "The target has a single axis of size 6. Which two sizes multiply to 6?",
+    "Read the target from left to right. Does it walk along a row first, or down a column?"
+  ]
+}

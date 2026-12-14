@@ -7,6 +7,12 @@
       "id": "shapes",
       "title": "Shapes and axes",
       "levels": ["shapes-01", "shapes-02", "shapes-03"]
+    },
+    { "id": "order", "title": "Reordering axes", "levels": ["order-01"] },
+    {
+      "id": "merge",
+      "title": "Merging axes",
+      "levels": ["merge-01", "merge-02"]
     }
   ]
 }

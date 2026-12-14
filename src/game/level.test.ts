@@ -52,7 +52,9 @@ describe('courses', () => {
     expect(courses.map((c) => c.file.id)).toEqual(['einops-basics']);
     const c = courses[0];
     expect(nextLevelId(c, 'shapes-01')).toBe('shapes-02');
-    expect(nextLevelId(c, 'shapes-03')).toBeUndefined();
+    expect(nextLevelId(c, 'shapes-03')).toBe('order-01'); // next chapter
+    const ids = c.file.chapters.flatMap((ch) => ch.levels);
+    expect(nextLevelId(c, ids[ids.length - 1])).toBeUndefined();
     expect(findLevel(courses, 'nope')).toBeUndefined();
   });
 

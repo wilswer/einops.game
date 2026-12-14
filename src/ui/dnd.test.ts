@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+import { createBuilder, move, type BuilderState } from '../game/builder';
+import { placeInGap, placeOnChip } from './dnd';
+
+const axes = ['a', 'b', 'c', 'd'].map((name) => ({ name, size: 2 }));
+
+/** A builder whose output holds these groups of axis ids. */
+function withOutput(groups: string[][]): BuilderState {
+  let s = createBuilder(axes, 'rearrange');
+  groups.forEach((g, gi) => {
+    s = move(s, g[0], { to: 'gap', at: gi });
+    g.slice(1).forEach((id, i) => {
+      s = move(s, id, { to: 'group', group: gi, index: i + 1 });
+    });
+  });
+  return s;
+}
+const ids = (s: BuilderState) => s.output.map((g) => g.map((e) => e.id));
+
+function dropOnChip(
+  groups: string[][],
+  id: string,
+  on: string,
+  after: boolean,
+) {
+  const s = withOutput(groups);
+  const place = placeOnChip(s.output, id, on, after);
+  return place ? ids(move(s, id, place)) : null;
+}
+function dropInGap(groups: string[][], id: string, gap: number) {
+  const s = withOutput(groups);
+  return ids(move(s, id, placeInGap(s.output, id, gap)));
+}
+
+describe('placeOnChip', () => {
+  it('puts a tray chip before or after the chip it lands on', () => {
+    expect(dropOnChip([['a'], ['b']], 'c', 'b', true)).toEqual([
+      ['a'],
+      ['b', 'c'],
+    ]);
+    expect(dropOnChip([['a'], ['b']], 'c', 'b', false)).toEqual([
+      ['a'],
+      ['c', 'b'],
+    ]);
+  });
+
+  it('moves a chip within its own group', () => {
+    expect(dropOnChip([['a', 'b', 'c']], 'a', 'c', true)).toEqual([
+      ['b', 'c', 'a'],
+    ]);
+    expect(dropOnChip([['a', 'b', 'c']], 'c', 'a', false)).toEqual([
+      ['c', 'a', 'b'],
+    ]);
+  });
+
+  it('accounts for a group that empties before the target group', () => {
+    expect(dropOnChip([['a'], ['b', 'c']], 'a', 'c', false)).toEqual([
+      ['b', 'a', 'c'],
+    ]);
+  });
+
+  it('does nothing when a chip lands on itself', () => {
+    expect(dropOnChip([['a', 'b']], 'a', 'a', true)).toBeNull();
+  });
+});
+
+describe('placeInGap', () => {
+  it('makes a new group at the gap for a tray chip', () => {
+    expect(dropInGap([['a'], ['b']], 'c', 1)).toEqual([['a'], ['c'], ['b']]);
+  });
+
+  it('shifts the gap when the chip leaves a group of its own before it', () => {
+    expect(dropInGap([['a'], ['b'], ['c']], 'a', 2)).toEqual([
+      ['b'],
+      ['a'],
+      ['c'],
+    ]);
+    expect(dropInGap([['a'], ['b'], ['c']], 'a', 3)).toEqual([
+      ['b'],
+      ['c'],
+      ['a'],
+    ]);
+  });
+
+  it('keeps the gap when the chip leaves a larger group', () => {
+    expect(dropInGap([['a', 'b'], ['c']], 'a', 2)).toEqual([
+      ['b'],
+      ['c'],
+      ['a'],
+    ]);
+  });
+
+  it('keeps the gap when the chip comes from a later group', () => {
+    expect(dropInGap([['a'], ['b'], ['c']], 'c', 0)).toEqual([
+      ['c'],
+      ['a'],
+      ['b'],
+    ]);
+  });
+});

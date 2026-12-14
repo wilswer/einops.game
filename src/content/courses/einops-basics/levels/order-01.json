@@ -1,0 +1,12 @@
+{
+  "id": "order-01",
+  "title": "Swap the last two",
+  "start": { "shape": [2, 3, 4], "axes": ["b", "h", "w"] },
+  "solution": [{ "op": "rearrange", "pattern": "b h w -> b w h" }],
+  "allowed_ops": ["rearrange"],
+  "intro": "This tensor has three axes. Read it as a batch of 2D slices: b counts the slices, and each slice is a small grid with rows along h and columns along w. Shape (2, 3, 4) means 2 slices of 3 rows and 4 columns. Reordering the axes permutes the numbers: every value stays, but you walk through them in a new order. With three axes there are six possible orders, so let the target's shape tell you which one you need.",
+  "hints": [
+    "Compare the shapes: (2, 3, 4) before, (2, 4, 3) after. Which sizes moved?",
+    "The batch axis b stays first. Only the two axes inside each slice trade places."
+  ]
+}

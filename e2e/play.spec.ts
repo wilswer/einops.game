@@ -1,0 +1,94 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** Click-to-place: select a tray chip, then click a target. */
+async function place(page: Page, chip: string, target = 'output-zone') {
+  await page.getByTestId(`chip-${chip}`).click();
+  await page.getByTestId(target).click();
+}
+
+test('solves merge-02 by clicking', async ({ page }) => {
+  await page.goto('/#/level/merge-02');
+  await place(page, 'h');
+  await place(page, 'b');
+  await page.getByTestId('chip-w').click();
+  const b = page.getByTestId('out-chip-b');
+  const box = await b.boundingBox();
+  if (!box) throw new Error('out-chip-b has no box');
+  await b.click({ position: { x: box.width * 0.8, y: box.height / 2 } });
+
+  await expect(page.getByTestId('code-line')).toContainText(
+    "rearrange(x, 'b h w -> h (b w)')",
+  );
+  await expect(page.getByTestId('match-indicator')).toHaveText(
+    'Matches the target',
+  );
+  await page.getByTestId('commit-btn').click();
+  await expect(page.getByTestId('solved-banner')).toBeVisible();
+  await expect(page.getByTestId('stars')).toHaveText('★★★');
+  await expect(page.getByTestId('commit-btn')).toBeDisabled();
+});
+
+test('a wrong step can be undone', async ({ page }) => {
+  await page.goto('/#/level/order-01');
+  await place(page, 'h');
+  await place(page, 'b');
+  await place(page, 'w');
+  await expect(page.getByTestId('match-indicator')).toHaveText(
+    "Doesn't match the target yet",
+  );
+  await page.getByTestId('commit-btn').click();
+  await expect(page.getByTestId('step-count')).toHaveText('Steps: 1 · par 1');
+  await expect(page.getByText('After step 1 · shape (3, 2, 4)')).toBeVisible();
+
+  await page.getByTestId('undo-btn').click();
+  await expect(page.getByTestId('step-count')).toHaveText('Steps: 0 · par 1');
+  await expect(page.getByText('Start · shape (2, 3, 4)')).toBeVisible();
+  await expect(page.getByTestId('chip-b')).toBeVisible();
+});
+
+test('drag and drop places a chip', async ({ page }) => {
+  await page.goto('/#/level/merge-02');
+  await page.getByTestId('chip-h').dragTo(page.getByTestId('output-zone'));
+  await expect(
+    page.getByTestId('output-zone').getByTestId('out-chip-h'),
+  ).toBeVisible();
+  await expect(page.getByTestId('chip-h')).toHaveCount(0);
+});
+
+test('progress survives reload', async ({ page }) => {
+  await page.goto('/#/level/shapes-01');
+  await place(page, 'w');
+  await place(page, 'h');
+  await page.getByTestId('commit-btn').click();
+  await expect(page.getByTestId('solved-banner')).toBeVisible();
+
+  await page.goto('/#/');
+  await page.reload();
+  // The stars sit next to the link, in the same list item.
+  const item = page.getByTestId('level-link-shapes-01').locator('..');
+  await expect(item).toContainText('★★★');
+});
+
+test('a split shows its parts and errors inline', async ({ page }) => {
+  await page.goto('/#/level/order-01');
+  await page.getByTestId('split-btn-w').click();
+  await page.getByTestId('split-size-0').fill('3');
+  await page.getByTestId('split-ok').click();
+  await expect(page.getByTestId('split-error')).toHaveText(
+    "w has size 4, which can't split into 3 × something.",
+  );
+
+  await page.getByTestId('split-size-0').fill('2');
+  await page.getByTestId('split-ok').click();
+  await expect(page.getByTestId('chip-w1')).toContainText('2');
+  await expect(page.getByTestId('chip-w2')).toContainText('2');
+  for (const id of ['b', 'h', 'w1', 'w2']) await place(page, id);
+  await expect(page.getByTestId('code-line')).toHaveText(
+    "rearrange(x, 'b h (w1 w2) -> b h w1 w2', w1=2)",
+  );
+
+  await page.getByTestId('split-btn-w').click();
+  await page.getByTestId('unsplit-btn').click();
+  await expect(page.getByTestId('chip-w')).toBeVisible();
+  await expect(page.getByTestId('out-chip-w1')).toHaveCount(0);
+});
