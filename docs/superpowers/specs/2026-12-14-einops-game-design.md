@@ -109,7 +109,22 @@ The user picked A.
   - Workspace: operation tabs (`rearrange` / `reduce` / `repeat`); a row of
     input axis chips taken from the current tensor, each showing its size; an
     output drop zone; the generated einops code, always visible.
-  - The player's result, updating live, with a "matches target" indicator.
+  - The player's result, updating live, with a "matches target" indicator, on
+    learning levels only (see Learning and puzzle levels).
+
+### Learning and puzzle levels
+
+Decided by the user after the first playtest (2026-12-14):
+
+- Every level is either a learning level or a puzzle level (`mode` in the level
+  file). Learning levels are all of chapter 0 plus each chapter's first level
+  (the one with the intro). All other levels are puzzles.
+- Learning levels show the player's result live, with the "matches target"
+  indicator.
+- Puzzle levels show neither: the player reads the einops code and predicts the
+  result. The code line and any error message stay visible. Committing shows the
+  result: the current tensor on the left updates, and the solved banner appears
+  when it matches. There is no "show the output" hint.
 
 ### Drag interactions
 
@@ -196,6 +211,7 @@ are derived from it, so a level can't have a target nobody can reach.
   "start": { "shape": [2, 3, 4], "axes": ["b", "h", "w"], "fill": "arange" },
   "solution": [{ "op": "rearrange", "pattern": "b h w -> h (b w)" }],
   "allowed_ops": ["rearrange"],
+  "mode": "puzzle",
   "intro": "Optional Markdown shown the first time an idea appears.",
   "hints": ["First hint", "Second hint", "Last hint shows the answer"]
 }
@@ -203,6 +219,7 @@ are derived from it, so a level can't have a target nobody can reach.
 
 - `target = apply(solution, start)`; `par = len(solution)`.
 - `allowed_ops` limits the tabs per level, which keeps early chapters focused.
+- `mode` is required: `learn` or `puzzle` (see Learning and puzzle levels).
 - `fill` is `arange` (0.0, 1.0, 2.0, ...) by default; also explicit values, or
   an image asset for image levels.
 - Room for the GPT course, without building for it: the `op` field already tells
@@ -237,10 +254,14 @@ are derived from it, so a level can't have a target nobody can reach.
 
 ### Smaller calls
 
-- Steps: the player builds an operation, sees the live preview, and commits it
-  as a step; undo and reset are always available. Committed steps are what's
-  counted against par.
-- Stars: 3 at par, 2 at par + 1, 1 for any solve.
+- Steps: the player builds an operation (seeing the live preview on learning
+  levels) and commits it as a step; undo and reset are always available.
+- Every commit counts, on every level (decided by the user, 2026-12-14): undo
+  and reset don't give a commit back. Commits made, not steps left standing, are
+  what's counted against par.
+- Stars: 3 at or under par, 2 at par + 1, 1 for any solve (counted in commits).
+  On a one-step level: right on the first commit is 3 stars, one wrong commit
+  first is 2, more is 1.
 - Hints are revealed one at a time; the last reveals the solution.
 - No hard locks: the recommended order is shown with progress checkmarks, but
   any level can be opened.

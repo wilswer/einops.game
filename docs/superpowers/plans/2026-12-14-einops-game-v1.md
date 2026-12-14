@@ -43,6 +43,10 @@ Prettier; Python 3.11+ with `uv`, `einops>=0.8.2`, `numpy`, `pytest`, `ruff`.
   `npm run preview` and `npm run e2e` fail with EPERM inside it. Run that one
   command unsandboxed, or ask the user to set
   `sandbox.network.allowLocalBinding: true`.
+- Every level has `mode`: `learn` (all of chapter 0 and each chapter's first
+  level) or `puzzle` (the rest). Puzzle levels never show the live result or the
+  match indicator. Stars count every commit made; undo and reset don't give one
+  back (spec: Learning and puzzle levels; added by the user 2026-12-14).
 - One commit per task on branch `build/v1`; messages end with the
   `Co-Authored-By` line from the session's attribution reminder.
 
@@ -929,6 +933,65 @@ with "Level not found" and a link to `#/`.
 - [ ] **Step 2:** Run → FAIL. **Step 3:** Implement. **Step 4:** Run → PASS.
 - [ ] **Step 5: Commit** "feat(ui): intros, hints, copy, next level".
 
+### Task 15b: Learning and puzzle levels; every commit counts
+
+Added at the user's request after the first playtest (spec: Learning and puzzle
+levels).
+
+**Files:** Modify `src/game/types.ts`, `src/game/session.ts`,
+`src/game/progress.ts` and their tests, `src/ui/Workspace.svelte`,
+`src/ui/LevelScreen.svelte`, `e2e/play.spec.ts`, `tools/levels_lib.py`,
+`tools/tests/test_check_levels.py`, and the six existing level files.
+
+**Interfaces:**
+
+- Produces: `LevelFile.mode: 'learn' | 'puzzle'` (required).
+  `Session.commits: number`, the commits made in the session, which `undo` and
+  `reset` never lower. `stars(commits, par)` keeps its thresholds.
+  `ProgressStore.record(id, commits, par)` keeps the fewest commits, and
+  `LevelProgress` becomes `{ bestCommits, stars }`. Stored entries in the old
+  `{ bestSteps, stars }` shape are dropped on load (pre-release); the key stays
+  `einops.game/progress/v1`.
+- DOM: on puzzle levels the "Your result" view is not rendered, and
+  `match-indicator` appears only to show a preview error message, never "Matches
+  the target" or "Doesn't match the target yet". On every level, `step-count`
+  reads `Commits: <c> · par <par>`, and the banner reads
+  `Solved in <c> commit(s) (par <par>)`, with "commit" for 1.
+
+Behavior: chapter 0 levels and each chapter's first level are `learn`; the rest
+are `puzzle`. Today that makes shapes-01 to shapes-03, order-01 and merge-01
+`learn`, and merge-02 `puzzle`. The checker reports a missing or unknown `mode`
+as a problem. The committed-steps list still shows the steps left standing.
+
+- [ ] **Step 1: Write failing tests:**
+  - `session.test.ts`: `commits counts every commit, even undone ones` (commit,
+    undo, commit: 1 step, `commits` 2; then reset: 0 steps, `commits` 2).
+  - `progress.test.ts`: `record keeps the fewest commits` (record 3 then 2 at
+    par 1: `bestCommits` 2, stars 2);
+    `entries in the old bestSteps shape are dropped`.
+  - `test_check_levels.py`: `test_missing_mode_is_a_problem`,
+    `test_unknown_mode_is_a_problem`.
+  - `play.spec.ts`:
+    - `puzzle levels hide the live result`: on merge-02, build the right step;
+      `code-line` shows `rearrange(x, 'b h w -> h (b w)')`, no "Your result"
+      text and no `match-indicator`; commit, and the banner shows `★★★` and
+      `Solved in 1 commit (par 1)`.
+    - `learning levels show the live result`: on merge-01, build `(h w)`;
+      `match-indicator` says "Matches the target".
+    - `every commit counts`: on merge-02, commit `h b w`, undo, then commit the
+      right step; the banner shows `★★☆` and `Solved in 2 commits (par 1)`, and
+      `step-count` reads `Commits: 2 · par 1`.
+    - Update `solves merge-02 by clicking` (merge-02 no longer shows the
+      indicator) and `a wrong step can be undone` (after undo, `step-count`
+      reads `Commits: 1 · par 1` and the left label is back to
+      `Start · shape (2, 3, 4)`).
+- [ ] **Step 2:** Run → FAIL.
+- [ ] **Step 3:** Implement, and add `mode` to the six level files.
+- [ ] **Step 4:** `npm test`, `npm run e2e`, `check_levels.py` and pytest →
+      PASS.
+- [ ] **Step 5: Commit** "feat: learning and puzzle levels; every commit
+      counts".
+
 ### Task 16: Content, chapters 1–3
 
 **Files:** Create the chapter 1–3 level files below; modify `course.json`;
@@ -936,9 +999,10 @@ regenerate `fixtures/level-targets.json`
 
 Content table for the whole course. Starts are written `axis:size`; fills are
 arange unless marked "values". Each chapter's first level gets an `intro`, and
-every level gets one to three teaching hints. Choose explicit values so results
-read well (whole numbers or .5 for means) and so that no shorter path works by
-coincidence.
+every level gets one to three teaching hints. `mode` is `learn` for every
+chapter 0 level and each chapter's first level, and `puzzle` for every other
+level. Choose explicit values so results read well (whole numbers or .5 for
+means) and so that no shorter path works by coincidence.
 
 | Ch  | Chapter (allowed ops)                                           | Levels: `id` title: start → solution                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | --- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
