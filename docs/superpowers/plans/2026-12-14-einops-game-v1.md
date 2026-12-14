@@ -207,13 +207,13 @@ components get no unit tests; Playwright covers them. In test tables, `A` is
 - Produces (`index.ts` re-exports tensor, errors, pattern, ops):
 
   ```ts
-  export type Op = "rearrange" | "reduce" | "repeat";
-  export type Reduction = "mean" | "sum" | "max" | "min";
+  export type Op = 'rearrange' | 'reduce' | 'repeat';
+  export type Reduction = 'mean' | 'sum' | 'max' | 'min';
   export type Sizes = Readonly<Record<string, number>>;
   export type Step =
-    | { op: "rearrange"; pattern: string; sizes?: Sizes }
-    | { op: "reduce"; pattern: string; reduction: Reduction; sizes?: Sizes }
-    | { op: "repeat"; pattern: string; sizes?: Sizes };
+    | { op: 'rearrange'; pattern: string; sizes?: Sizes }
+    | { op: 'reduce'; pattern: string; reduction: Reduction; sizes?: Sizes }
+    | { op: 'repeat'; pattern: string; sizes?: Sizes };
   export const MAX_ELEMENTS = 100_000;
   export function rearrange(x: Tensor, pattern: string, sizes?: Sizes): Tensor;
   export function reduce(
@@ -345,8 +345,8 @@ result would exceed `MAX_ELEMENTS`, throw `too-big` before computing anything.
     name: string;
     size: number;
   }
-  export type Renderer = "tiles" | "pixels";
-  export type Fill = "arange" | { values: number[] } | { image: "letters" };
+  export type Renderer = 'tiles' | 'pixels';
+  export type Fill = 'arange' | { values: number[] } | { image: 'letters' };
   export interface LevelFile {
     id: string;
     title: string;
@@ -377,7 +377,7 @@ result would exceed `MAX_ELEMENTS`, throw `too-big` before computing anything.
     renderer: Renderer; // level's, else course's
   }
   // level.ts
-  export function makeStart(start: LevelFile["start"]): Tensor;
+  export function makeStart(start: LevelFile['start']): Tensor;
   export function resolveLevel(
     file: LevelFile,
     courseRenderer: Renderer,
@@ -523,9 +523,9 @@ the same way. `repeat` isn't searched. Each einops call counts as one candidate.
 
   ```ts
   export type Elem =
-    | { kind: "axis"; id: string } // id = elementary axis name (unsplit axis or split part)
-    | { kind: "new"; id: string; size: number } // repeat only (Task 9)
-    | { kind: "unit"; id: string }; // printed as `1`; ids u1, u2, … are internal
+    | { kind: 'axis'; id: string } // id = elementary axis name (unsplit axis or split part)
+    | { kind: 'new'; id: string; size: number } // repeat only (Task 9)
+    | { kind: 'unit'; id: string }; // printed as `1`; ids u1, u2, … are internal
   export interface SplitPart {
     name: string;
     size: number | null;
@@ -539,10 +539,10 @@ the same way. `repeat` isn't searched. Each einops call counts as one candidate.
     reduction: Reduction; // default "mean"
   }
   export type Place =
-    | { to: "group"; group: number; index: number } // insert into an existing group
-    | { to: "gap"; at: number } // new group at this position
-    | { to: "tray" }
-    | { to: "bin" };
+    | { to: 'group'; group: number; index: number } // insert into an existing group
+    | { to: 'gap'; at: number } // new group at this position
+    | { to: 'tray' }
+    | { to: 'bin' };
   export type Result<T> =
     { ok: true; value: T } | { ok: false; message: string };
   export function createBuilder(axes: AxisInfo[], op: Op): BuilderState;
@@ -682,7 +682,7 @@ each
   export function isSolved(s: Session): boolean; // tensorsEqual(current, target)
   export function stars(steps: number, par: number): 1 | 2 | 3; // ≤ par → 3; par + 1 → 2; else 1
   // progress.ts
-  export const PROGRESS_KEY = "einops.game/progress/v1";
+  export const PROGRESS_KEY = 'einops.game/progress/v1';
   export interface LevelProgress {
     bestSteps: number;
     stars: 1 | 2 | 3;
@@ -693,7 +693,7 @@ each
     all(): Record<string, LevelProgress>;
   }
   export function createProgressStore(
-    storage: Pick<Storage, "getItem" | "setItem"> | null,
+    storage: Pick<Storage, 'getItem' | 'setItem'> | null,
   ): ProgressStore;
   ```
 
@@ -825,10 +825,10 @@ their tests, `src/ui/TensorView.svelte`, `src/ui/TileGrid.svelte`,
 
   ```ts
   export type Route =
-    | { page: "map" }
-    | { page: "level"; id: string }
-    | { page: "about" }
-    | { page: "notFound" };
+    | { page: 'map' }
+    | { page: 'level'; id: string }
+    | { page: 'about' }
+    | { page: 'notFound' };
   export function parseRoute(hash: string): Route; // "", "#", "#/" → map; "#/level/<id>"; "#/about"; else notFound
   ```
 
@@ -985,3 +985,32 @@ report no 1-step solution for multi-01 to multi-05. Commit "content: chapters
 - [ ] **Step 3:** `npm run build`; the gzipped size of `dist/assets/*.js` and
       `*.css` together is under 200,000 bytes (instant load).
 - [ ] **Step 4: Commit** "docs: README; v1 ship check".
+
+### Task 20: GitHub Pages deployment prep
+
+Added at the user's request. No `CNAME` yet: the site first deploys at
+`<user>.github.io/<repo>/`. Nothing is pushed or published by this task.
+
+**Files:** Modify `vite.config.ts`, `README.md`; create
+`.github/workflows/deploy.yml`
+
+- [ ] **Step 1:** Set `base: './'` in `vite.config.ts` so every asset path is
+      relative and the same build works under a repo subpath and at a domain
+      root.
+- [ ] **Step 2:** `npm run build`, then check that `dist/index.html` references
+      assets as `./assets/...` (no leading `/`). Run `npm run e2e` (unsandboxed)
+      → PASS.
+- [ ] **Step 3:** Write `.github/workflows/deploy.yml`, which runs on push to
+      `main` and on `workflow_dispatch`, with
+      `permissions: contents: read,     pages: write, id-token: write` and
+      `concurrency: pages`. Job `build`: `actions/checkout`,
+      `actions/setup-node` (Node 22, npm cache), `npm ci`, `npm test`,
+      `npm run build`, `actions/upload-pages-artifact` with `path: dist`. Job
+      `deploy` needs `build` and uses `actions/deploy-pages` with environment
+      `github-pages`. Use the current major version of each action.
+- [ ] **Step 4:** Add a "Deploy" section to `README.md`: in the repo's Settings
+      → Pages, set Source to "GitHub Actions". Free Pages needs a public repo.
+      For the custom domain later, add `public/CNAME` containing `einops.game`,
+      set the DNS records GitHub documents for apex domains, and turn on
+      "Enforce HTTPS".
+- [ ] **Step 5: Commit** "ci: deploy to GitHub Pages".

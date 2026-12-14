@@ -154,8 +154,11 @@ the GPT one) means writing data plus, at most, a new renderer.
   for a few end-to-end flows (solve a level, undo, reload keeps progress).
 - Python tooling in `tools/`, run with `uv`, using real `einops` and `numpy`;
   formatted with `ruff format`.
-- Output is a static `dist/` folder, deployable to any static host. Registering
-  einops.game and deploying are outside this design.
+- Output is a static `dist/` folder, deployable to any static host. Added at the
+  user's request (2026-12-14): the build is prepared for GitHub Pages (relative
+  asset paths, a GitHub Actions deploy workflow). The custom domain (`CNAME`,
+  DNS) comes later; registering einops.game and pushing the repo are the user's
+  steps.
 
 ### Engine
 
