@@ -2,6 +2,60 @@ import { describe, expect, it } from 'vitest';
 import { formatShape, formatStars, formatValue } from './format';
 import { originColor } from './colors';
 import { DRAW_CAP, tileIndex, tileLayout, tooBig } from './layout';
+import { chapterColor, codeTokens, contrast } from './theme';
+
+describe('chapterColor', () => {
+  it('is the op when a chapter uses one, else mixed', () => {
+    expect(chapterColor(['rearrange'])).toBe('rearrange');
+    expect(chapterColor(['reduce'])).toBe('reduce');
+    expect(chapterColor(['repeat'])).toBe('repeat');
+    expect(chapterColor(['rearrange', 'reduce'])).toBe('mixed');
+    expect(chapterColor(['rearrange', 'reduce', 'repeat'])).toBe('mixed');
+  });
+});
+
+describe('contrast', () => {
+  it('is the WCAG 2 ratio', () => {
+    expect(contrast('#ffffff', '#000000')).toBeCloseTo(21, 5);
+    expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 5);
+    expect(contrast('#777777', '#777777')).toBeCloseTo(1, 5);
+  });
+  it('text on filled pieces passes AA', () => {
+    const INK = '#1f2a55';
+    for (const fill of ['#4e60fa', '#7c4dff']) {
+      expect(contrast('#ffffff', fill)).toBeGreaterThanOrEqual(4.5);
+    }
+    const tints = ['#e3e7ff', '#c9d0ff', '#ffe3cf', '#d3f3e4', '#ece4ff'];
+    for (const fill of ['#ff8b42', '#1fb57a', '#ffc83d', ...tints]) {
+      expect(contrast(INK, fill)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+describe('codeTokens', () => {
+  it('marks function names and strings, keeping the text', () => {
+    const line = "reduce(x, 'b h -> h', 'mean')";
+    expect(codeTokens(line)).toEqual([
+      { text: 'reduce', kind: 'fn' },
+      { text: '(x, ', kind: 'plain' },
+      { text: "'b h -> h'", kind: 'str' },
+      { text: ', ', kind: 'plain' },
+      { text: "'mean'", kind: 'str' },
+      { text: ')', kind: 'plain' },
+    ]);
+  });
+  it('leaves keyword sizes and parentheses inside strings alone', () => {
+    const line = "rearrange(x, 'b (h w) -> b h w', h=2)";
+    const tokens = codeTokens(line);
+    expect(tokens.map((t) => t.text).join('')).toBe(line);
+    expect(tokens.filter((t) => t.kind === 'fn')).toEqual([
+      { text: 'rearrange', kind: 'fn' },
+    ]);
+    expect(tokens.filter((t) => t.kind === 'str')).toEqual([
+      { text: "'b (h w) -> b h w'", kind: 'str' },
+    ]);
+  });
+});
 
 describe('formatShape', () => {
   it('prints numpy style', () => {
@@ -38,11 +92,11 @@ describe('formatValue', () => {
 
 describe('originColor', () => {
   it('ramps hue from 265 to 30', () => {
-    expect(originColor(0, 24)).toBe('hsl(265 70% 72%)');
-    expect(originColor(23, 24)).toBe('hsl(30 70% 72%)');
+    expect(originColor(0, 24)).toBe('hsl(265 90% 84%)');
+    expect(originColor(23, 24)).toBe('hsl(30 90% 84%)');
   });
   it('handles a single element', () => {
-    expect(originColor(0, 1)).toBe('hsl(265 70% 72%)');
+    expect(originColor(0, 1)).toBe('hsl(265 90% 84%)');
   });
   it('uses gray for NO_ORIGIN', () => {
     expect(originColor(-1, 24)).toBe('hsl(0 0% 82%)');

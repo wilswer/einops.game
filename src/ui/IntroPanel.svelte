@@ -20,7 +20,7 @@
 </script>
 
 {#if !dismissed}
-  <aside class="intro" data-testid="intro-panel">
+  <aside class="intro card" data-testid="intro-panel">
     {#each paragraphs as segs, i (i)}
       <p>
         <!-- prettier-ignore -->
@@ -41,14 +41,15 @@
   .intro {
     max-width: 40rem;
     margin: 1rem 0;
-    padding: 0.5rem 1rem 0.75rem;
-    border-left: 4px solid #5b8def;
-    background: #f1f5fd;
-    border-radius: 4px;
+    padding: 0.5rem 1.1rem 1rem;
   }
   code {
-    font:
-      14px ui-monospace,
-      monospace;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--page);
+    font: 14px var(--font-mono);
+  }
+  button {
+    background: var(--page);
   }
 </style>

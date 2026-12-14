@@ -5,6 +5,7 @@
   import About from './ui/About.svelte';
   import NotFound from './ui/NotFound.svelte';
   import Footer from './ui/Footer.svelte';
+  import TitleTiles from './ui/TitleTiles.svelte';
 
   let route = $state(parseRoute(window.location.hash));
 </script>
@@ -14,6 +15,9 @@
 />
 
 <div class="page">
+  <header>
+    <TitleTiles />
+  </header>
   <main>
     {#if route.page === 'map'}
       <CourseMap />
@@ -29,24 +33,12 @@
 </div>
 
 <style>
-  :global(body) {
-    margin: 0;
-    font-family:
-      system-ui,
-      -apple-system,
-      'Segoe UI',
-      Roboto,
-      sans-serif;
-    color: #222;
-    background: #fff;
-    line-height: 1.5;
-  }
   .page {
     max-width: 56rem;
     margin: 0 auto;
-    padding: 2rem 1.5rem;
+    padding: 1.5rem 1.5rem 2rem;
   }
-  :global(a) {
-    color: #2457c5;
+  header {
+    margin-bottom: 1.5rem;
   }
 </style>

@@ -34,15 +34,14 @@
   }
   p {
     margin: 0.5rem 0;
-    padding: 0.4rem 0.75rem;
-    background: #fff8e1;
-    border-radius: 4px;
+    padding: 0.5rem 0.85rem;
+    border: 2px solid var(--outline);
+    border-radius: 14px;
+    background: #fff;
     white-space: pre-line;
   }
   .answer {
-    font:
-      14px ui-monospace,
-      monospace;
+    font: 14px var(--font-mono);
     white-space: pre;
   }
 </style>

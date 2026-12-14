@@ -20,8 +20,8 @@
   footer {
     margin-top: 4rem;
     padding-top: 1rem;
-    border-top: 1px solid #e3e3e3;
-    color: #666;
+    border-top: 2px solid var(--outline);
+    color: var(--muted);
     font-size: 0.875rem;
   }
   p {

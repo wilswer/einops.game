@@ -8,10 +8,12 @@
     tensor,
     layout,
     sliceLabel,
+    pop = false,
   }: {
     tensor: Tensor;
     layout: TileLayout;
     sliceLabel: (gr: number, gc: number) => string;
+    pop?: boolean;
   } = $props();
 
   const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -42,6 +44,7 @@
           {/if}
           <div
             class="image"
+            class:pop
             style="grid-template-columns: repeat({layout.cols}, {PX}px); grid-auto-rows: {PX}px"
           >
             {#each range(layout.rows) as r (r)}
@@ -77,13 +80,26 @@
     align-items: center;
   }
   .label {
-    font:
-      11px ui-monospace,
-      monospace;
-    color: #6e6e73;
+    font: 11px var(--font-mono);
+    color: var(--muted);
   }
   .image {
     display: grid;
     gap: 0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .pop {
+    animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
   }
 </style>

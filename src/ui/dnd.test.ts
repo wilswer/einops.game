@@ -109,8 +109,8 @@ describe('placeInGap', () => {
 
 /**
  * The tests run in node, so `draggable` gets a minimal fake DOM: a window that
- * is an EventTarget, a chip node and a ghost clone. Pointer events are plain
- * Events with the fields the action reads.
+ * is an EventTarget, getComputedStyle, a chip node and a ghost clone. Pointer
+ * events are plain Events with the fields the action reads.
  */
 function fakeNode() {
   const node = new EventTarget() as unknown as HTMLElement;
@@ -148,6 +148,10 @@ describe('dragging', () => {
       body: { append() {} },
       elementFromPoint: () => null,
     });
+    vi.stubGlobal('getComputedStyle', () => ({
+      backgroundColor: '',
+      color: '',
+    }));
     const node = fakeNode();
     cleanup = draggable(node, 'a');
     node.dispatchEvent(pointer('pointerdown', 0, 0));

@@ -10,11 +10,13 @@
     axes,
     originCount,
     renderer,
+    pop = false,
   }: {
     tensor: Tensor;
     axes?: string[];
     originCount: number;
     renderer: Renderer;
+    pop?: boolean; // the tiles pop in as they mount
   } = $props();
 
   const rank = $derived(tensor.shape.length);
@@ -52,9 +54,9 @@
         <div class="edge left">{rowLabel}</div>
       {/if}
       {#if renderer === 'tiles'}
-        <TileGrid {tensor} {layout} {originCount} {sliceLabel} />
+        <TileGrid {tensor} {layout} {originCount} {sliceLabel} {pop} />
       {:else}
-        <PixelGrid {tensor} {layout} {sliceLabel} />
+        <PixelGrid {tensor} {layout} {sliceLabel} {pop} />
       {/if}
     </div>
   {/if}
@@ -73,19 +75,15 @@
     align-items: center;
   }
   .edge {
-    font:
-      11px ui-monospace,
-      monospace;
-    color: #6e6e73;
+    font: 11px var(--font-mono);
+    color: var(--muted);
     white-space: nowrap;
   }
   .too-big {
-    font:
-      13px ui-monospace,
-      monospace;
-    color: #6e6e73;
+    font: 13px var(--font-mono);
+    color: var(--muted);
     padding: 12px;
-    border: 1px dashed #c7c7cc;
-    border-radius: 6px;
+    border: 2px dashed var(--outline);
+    border-radius: 12px;
   }
 </style>

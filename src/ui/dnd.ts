@@ -139,7 +139,11 @@ export const draggable: Action<HTMLElement, string> = (node, initial) => {
       el.removeAttribute('data-testid');
     });
     g.setAttribute('aria-hidden', 'true');
+    // The colors can come from an ancestor (the op's data-op) that <body> lacks.
+    const look = getComputedStyle(node);
     Object.assign(g.style, {
+      backgroundColor: look.backgroundColor,
+      color: look.color,
       position: 'fixed',
       left: '0',
       top: '0',

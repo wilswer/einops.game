@@ -78,11 +78,11 @@
   {@const steps = play.committed.length}
   {@const commits = play.commits}
   {@const solved = isSolved(play)}
-  <p><a href="#/">← Course map</a></p>
+  <p class="back"><a href="#/">← Course map</a></p>
   <h1>{level.file.title}</h1>
   <p class="header" data-testid="level-header">
     {course.file.title} · Chapter {chapterIndex}: {chapter.title} · Level {levelIndex +
-      1} · par {level.par}
+      1} · <span class="par">par {level.par}</span>
   </p>
   {#key level.file.id}
     {#if level.file.intro}
@@ -97,20 +97,29 @@
           now.tensor.shape,
         )}
       </h2>
-      <TensorView
-        tensor={now.tensor}
-        axes={now.axes.map((a) => a.name)}
-        originCount={level.start.values.length}
-        renderer={level.renderer}
-      />
+      <div class="card panel" data-testid="tensor-panel">
+        <!-- Commit, undo and reset hand in a new session, which remounts the
+             view; past the start, its tiles pop in. -->
+        {#key play}
+          <TensorView
+            tensor={now.tensor}
+            axes={now.axes.map((a) => a.name)}
+            originCount={level.start.values.length}
+            renderer={level.renderer}
+            pop={steps > 0}
+          />
+        {/key}
+      </div>
     </section>
     <section>
       <h2>Target · shape {formatShape(level.target.shape)}</h2>
-      <TensorView
-        tensor={level.target}
-        originCount={level.start.values.length}
-        renderer={level.renderer}
-      />
+      <div class="card panel" data-testid="tensor-panel">
+        <TensorView
+          tensor={level.target}
+          originCount={level.start.values.length}
+          renderer={level.renderer}
+        />
+      </div>
     </section>
   </div>
 
@@ -136,16 +145,20 @@
       <span class="stars" data-testid="stars">
         {formatStars(stars(commits, level.par))}
       </span>
-      Solved in {commits}
-      {commits === 1 ? 'commit' : 'commits'} (par {level.par})
-      <button type="button" data-testid="copy-btn" onclick={onCopy}>
-        {copyState === 'copied' ? 'Copied' : 'Copy as Python'}
-      </button>
-      {#if nextId}
-        <a class="next" data-testid="next-btn" href={`#/level/${nextId}`}>
-          Next level →
-        </a>
-      {/if}
+      <span>
+        Solved in {commits}
+        {commits === 1 ? 'commit' : 'commits'} (par {level.par})
+      </span>
+      <span class="buttons">
+        <button type="button" data-testid="copy-btn" onclick={onCopy}>
+          {copyState === 'copied' ? 'Copied' : 'Copy as Python'}
+        </button>
+        {#if nextId}
+          <a class="next" data-testid="next-btn" href={`#/level/${nextId}`}>
+            Next level →
+          </a>
+        {/if}
+      </span>
     </p>
     {#if copyState === 'failed'}
       <p role="alert">Couldn't copy. Select the code below.</p>
@@ -166,44 +179,99 @@
 {/if}
 
 <style>
+  .back {
+    margin: 0 0 0.5rem;
+  }
   .header {
-    color: #666;
+    color: var(--muted);
   }
-  .next {
-    margin-left: 0.75rem;
-  }
-  pre {
-    font:
-      14px ui-monospace,
-      monospace;
+  .par {
+    display: inline-block;
+    padding: 1px 9px 4px;
+    border-radius: 8px;
+    background: var(--gold);
+    color: var(--ink);
+    box-shadow: var(--piece-shade);
+    font: 500 0.9rem/1.3 var(--font-display);
   }
   .views {
     display: flex;
     flex-wrap: wrap;
-    gap: 3rem;
+    gap: 1.5rem 3rem;
   }
   h2 {
-    font-size: 1rem;
-    font-weight: 600;
+    margin: 1rem 0 0.5rem;
+    font-size: 1.05rem;
+  }
+  .panel {
+    display: inline-block;
+    padding: 12px 14px;
   }
   .banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
     margin: 1.5rem 0 0;
-    padding: 0.75rem 1rem;
-    border-radius: 8px;
-    background: #e8f5ec;
-    color: #1a7f37;
-    font-weight: 600;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: var(--gold);
+    color: var(--ink);
+    font: 500 1.1rem/1.3 var(--font-display);
+    animation: drop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
   }
   .stars {
-    margin-right: 0.5rem;
-    color: #c98a00;
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .next {
+    padding: 7px 14px 10px;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: var(--piece-shade-soft);
+    font: 500 15px/1.25 var(--font-display);
+    text-decoration: none;
+  }
+  .next:active {
+    box-shadow: var(--piece-shade-soft-pressed);
+  }
+  [role='alert'] {
+    color: var(--error);
+  }
+  pre,
+  .steps code {
+    font: 14px var(--font-mono);
+  }
+  pre {
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--ink);
+    color: var(--page);
+    overflow-x: auto;
   }
   .steps {
     margin-top: 1.5rem;
   }
   .steps code {
-    font:
-      14px ui-monospace,
-      monospace;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #fff;
+  }
+  @keyframes drop {
+    from {
+      transform: translateY(-14px);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
   }
 </style>

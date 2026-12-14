@@ -1,0 +1,161 @@
+/* Tokens and base styles. Components restyle on top with scoped CSS.
+   Values: docs/superpowers/specs/2026-12-14-visual-style-design.md */
+
+:root {
+  --ink: #1f2a55;
+  --muted: #5b6494; /* AA on white and on the page */
+  --page: #e9eeff;
+  --dot: #d0d9fb;
+  --outline: #c9d1f7;
+  --gold: #ffc83d;
+  --error: #b3261e;
+
+  /* Color carries the operation; violet is for chapters that mix them. */
+  --rearrange: #4e60fa;
+  --rearrange-dark: #3342c8;
+  --rearrange-tint: #e3e7ff;
+  --reduce: #ff8b42;
+  --reduce-dark: #d9661e;
+  --reduce-tint: #ffe3cf;
+  --repeat: #1fb57a;
+  --repeat-dark: #138a5a;
+  --repeat-tint: #d3f3e4;
+  --mixed: #7c4dff;
+  --mixed-dark: #5a2fd6;
+  --mixed-tint: #ece4ff;
+
+  /* Pieces (pressed or grabbed) are shaded inside, never outside; the band
+     shrinks on press. Light pieces use the soft shade. Containers are flat. */
+  --piece-shade:
+    inset 0 -4px 0 rgba(0, 0, 0, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  --piece-shade-pressed:
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  --piece-shade-soft:
+    inset 0 -4px 0 rgba(31, 42, 85, 0.12),
+    inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  --piece-shade-soft-pressed:
+    inset 0 -1px 0 rgba(31, 42, 85, 0.12),
+    inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  --radius: 18px;
+
+  --font-display: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --code-fn: #a9b6ff;
+  --code-str: #ffd27a;
+}
+
+/* `data-op` picks a family: --c fills, --c-on is the text on the fill (white
+   on blue and violet, ink on orange and green), --c-tint is the light tint. */
+[data-op='rearrange'] {
+  --c: var(--rearrange);
+  --c-dark: var(--rearrange-dark);
+  --c-tint: var(--rearrange-tint);
+  --c-on: #fff;
+}
+[data-op='reduce'] {
+  --c: var(--reduce);
+  --c-dark: var(--reduce-dark);
+  --c-tint: var(--reduce-tint);
+  --c-on: var(--ink);
+}
+[data-op='repeat'] {
+  --c: var(--repeat);
+  --c-dark: var(--repeat-dark);
+  --c-tint: var(--repeat-tint);
+  --c-on: var(--ink);
+}
+[data-op='mixed'] {
+  --c: var(--mixed);
+  --c-dark: var(--mixed-dark);
+  --c-tint: var(--mixed-tint);
+  --c-on: #fff;
+}
+
+body {
+  margin: 0;
+  font: 16px/1.5 var(--font-body);
+  color: var(--ink);
+  background: var(--page) radial-gradient(var(--dot) 1.3px, transparent 1.4px) 0
+    0 / 18px 18px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+}
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+}
+
+a {
+  color: var(--rearrange-dark);
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
+/* Base styles use :where() so any component rule overrides them. */
+:where(button) {
+  padding: 7px 14px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: var(--piece-shade-soft);
+  font: 500 15px/1.25 var(--font-display);
+  cursor: pointer;
+}
+:where(button:active:not(:disabled)) {
+  box-shadow: var(--piece-shade-soft-pressed);
+}
+:where(button:disabled) {
+  cursor: default;
+  opacity: 0.5;
+}
+
+:where(input) {
+  padding: 3px 8px;
+  border: 2px solid var(--outline);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+/* A visible focus ring on everything focusable. */
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Containers: flat white with a soft tinted outline. */
+.card {
+  background: #fff;
+  border: 2px solid var(--outline);
+  border-radius: var(--radius);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -55,43 +55,54 @@
 </button>
 
 <style>
+  /* Colors come from the workspace's selected op (--c, --c-on, --c-tint). */
   .chip {
     display: inline-flex;
     align-items: center;
-    padding: 6px 12px;
+    gap: 6px;
+    padding: 6px 12px 9px;
     border: none;
-    border-radius: 999px;
-    background: #2f6bd8;
-    color: white;
-    font:
-      600 14px ui-monospace,
-      monospace;
+    border-radius: 12px;
+    background: var(--c);
+    color: var(--c-on);
+    box-shadow: var(--piece-shade);
+    font: 500 17px/1.2 var(--font-display);
     cursor: grab;
     user-select: none;
     touch-action: none; /* touch drags must not scroll the page */
   }
-  .chip.new {
-    background: #0f8a7e;
+  .chip:active {
+    box-shadow: var(--piece-shade-pressed);
+  }
+  .chip.new,
+  .chip.unit {
+    background: var(--c-tint);
+    color: var(--ink);
+    box-shadow: var(--piece-shade-soft);
   }
   .chip.unit {
-    background: #8e8e93;
+    background: #dfe3f3;
   }
   .size {
-    margin-left: 4px;
-    font-weight: 400;
-    opacity: 0.7;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font: 600 12px/1.5 var(--font-body);
   }
   .chip.selected {
-    box-shadow:
-      0 0 0 2px white,
-      0 0 0 4px #f0a500;
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+    transform: translateY(-2px);
+  }
+  .chip:focus-visible {
+    outline-color: var(--ink); /* the focus ring wins over the selection */
   }
   .chip:global([data-dragging]) {
     opacity: 0.35;
   }
   .chip:global([data-drop-over]) {
-    box-shadow:
-      0 0 0 2px white,
-      0 0 0 4px #2f6bd8;
+    outline: 3px dashed var(--ink);
+    outline-offset: 2px;
   }
 </style>

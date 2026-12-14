@@ -17,6 +17,7 @@
   import Chip from './Chip.svelte';
   import SplitDialog from './SplitDialog.svelte';
   import TensorView from './TensorView.svelte';
+  import { codeTokens } from './theme';
 
   let {
     level,
@@ -138,7 +139,13 @@
   />
 {/snippet}
 
-<div class="workspace" class:placing={$selected !== null || $dragging !== null}>
+<!-- data-op colors the chips and drop zones after the selected op. -->
+<div
+  class="workspace card"
+  class:placing={$selected !== null || $dragging !== null}
+  data-op={builder.op}
+  data-testid="workspace"
+>
   <div class="builder" class:locked={disabled} inert={disabled}>
     <div class="row">
       {#each level.file.allowed_ops as op (op)}
@@ -146,6 +153,7 @@
           type="button"
           class="tab"
           aria-pressed={builder.op === op}
+          data-op={op}
           data-testid="op-tab-{op}"
           onclick={() => (builder = B.setOp(builder, op))}
         >
@@ -281,7 +289,8 @@
 
     <p class="code">
       <span class="label">code:</span>
-      <code data-testid="code-line">{code}</code>
+      <!-- prettier-ignore -->
+      <code data-testid="code-line">{#if step.ok}{#each codeTokens(code) as t, i (i)}<span class={t.kind}>{t.text}</span>{/each}{:else}{code}{/if}</code>
     </p>
   </div>
 
@@ -321,16 +330,18 @@
           ? ` · shape ${formatShape(result.tensor.shape)}`
           : ''}
       </h2>
-      {#if result.ok}
-        <TensorView
-          tensor={result.tensor}
-          axes={result.axes.map((a) => a.name)}
-          originCount={level.start.values.length}
-          renderer={level.renderer}
-        />
-      {:else}
-        <div class="empty"></div>
-      {/if}
+      <div class="card panel" data-testid="tensor-panel">
+        {#if result.ok}
+          <TensorView
+            tensor={result.tensor}
+            axes={result.axes.map((a) => a.name)}
+            originCount={level.start.values.length}
+            renderer={level.renderer}
+          />
+        {:else}
+          <div class="empty"></div>
+        {/if}
+      </div>
     </section>
     <p
       class="match"
@@ -349,9 +360,7 @@
 <style>
   .workspace {
     margin-top: 2rem;
-    padding: 1.25rem;
-    border: 1px solid #d2d2d7;
-    border-radius: 10px;
+    padding: 16px 18px 18px;
     user-select: none;
   }
   .locked {
@@ -370,35 +379,42 @@
   .label {
     margin: 0 0 0.4rem;
     font-size: 0.85rem;
-    color: #6e6e73;
+    color: var(--muted);
   }
   button {
-    font: inherit;
-    font-size: 0.9rem;
-    padding: 4px 12px;
-    border: 1px solid #d2d2d7;
-    border-radius: 6px;
-    background: white;
-    cursor: pointer;
+    background: var(--page);
   }
-  button:disabled {
-    cursor: default;
-    opacity: 0.5;
-  }
+  /* Each op tab wears its own op's color (data-op on the tab). */
   .tab {
-    font-family: ui-monospace, monospace;
+    background: var(--c-tint);
   }
-  .tab[aria-pressed='true'],
+  .tab[aria-pressed='true'] {
+    background: var(--c);
+    color: var(--c-on);
+    box-shadow: var(--piece-shade);
+  }
+  .tab[aria-pressed='true']:active {
+    box-shadow: var(--piece-shade-pressed);
+  }
   .primary {
-    background: #2f6bd8;
-    border-color: #2f6bd8;
-    color: white;
-    font-weight: 600;
+    padding: 10px 20px 13px;
+    border-radius: 14px;
+    background: var(--repeat);
+    color: var(--ink); /* white on green fails contrast */
+    box-shadow: var(--piece-shade);
+    font-size: 1.05rem;
+    /* Squishes while pressed, springs back on release. */
+    transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .primary:active:not(:disabled) {
+    box-shadow: var(--piece-shade-pressed);
+    transform: scale(1.08, 0.86);
+    transition-duration: 0.06s;
   }
   .small {
-    padding: 0 6px;
+    padding: 1px 8px 4px;
+    background: #fff;
     font-size: 0.75rem;
-    color: #6e6e73;
   }
   .tray,
   .output,
@@ -406,15 +422,16 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    min-height: 52px;
+    min-height: 58px;
     box-sizing: border-box;
     padding: 8px 12px;
-    border-radius: 10px;
+    border: 3px dashed transparent;
+    border-radius: 16px;
   }
   .tray {
     gap: 14px;
     margin-bottom: 1rem;
-    background: #f5f5f7;
+    background: var(--page);
   }
   .input,
   .parts {
@@ -423,23 +440,19 @@
     gap: 4px;
   }
   .parts {
-    font:
-      600 16px ui-monospace,
-      monospace;
-    color: #6e6e73;
+    font: 600 18px var(--font-display);
   }
   .slot {
-    padding: 4px 10px;
-    border: 2px dashed #c7c7cc;
-    border-radius: 999px;
-    color: #aeaeb2;
-    font:
-      600 14px ui-monospace,
-      monospace;
+    padding: 4px 11px 6px;
+    border: 2px dashed var(--outline);
+    border-radius: 12px;
+    color: var(--muted);
+    font: 500 17px/1.2 var(--font-display);
   }
   .output,
   .bin {
-    border: 2px dashed #d2d2d7;
+    border-color: var(--outline);
+    background: #fff;
   }
   .output {
     margin-bottom: 1rem;
@@ -451,12 +464,12 @@
   .placing .output,
   .placing .tray,
   .placing .bin {
-    border-color: #2f6bd8;
+    border-color: var(--c);
   }
   .output:global([data-drop-over]),
   .tray:global([data-drop-over]),
   .bin:global([data-drop-over]) {
-    background: #eaf1fd;
+    background: var(--c-tint);
   }
   .gap {
     align-self: stretch;
@@ -465,44 +478,49 @@
     border-radius: 4px;
   }
   .placing .gap {
-    background: #eaf1fd;
+    background: var(--c-tint);
   }
   .gap:global([data-drop-over]) {
-    background: #2f6bd8;
+    background: var(--c);
   }
   .group {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     padding: 4px 8px;
-    border: 2px dashed #2f6bd8;
-    border-radius: 999px;
+    border-radius: 16px;
+    background: var(--c-tint);
   }
   .paren {
-    font:
-      700 18px ui-monospace,
-      monospace;
-    color: #2f6bd8;
+    padding: 0 2px;
+    font: 600 22px/1 var(--font-display);
   }
   input {
     width: 3.5rem;
   }
   .message {
-    color: #b3261e;
+    color: var(--error);
     font-size: 0.9rem;
   }
+  /* The code bar: ink, with function names and strings picked out. */
   .code {
     margin: 0;
-    padding: 10px 12px;
-    border: 1px solid #d2d2d7;
-    border-radius: 8px;
-    background: #f5f5f7;
-    font:
-      15px ui-monospace,
-      monospace;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--ink);
+    color: var(--page);
+    font: 15px var(--font-mono);
   }
   .code .label {
     margin-right: 0.5rem;
+    color: var(--page);
+    opacity: 0.6;
+  }
+  .fn {
+    color: var(--code-fn);
+  }
+  .str {
+    color: var(--code-str);
   }
   .result {
     display: flex;
@@ -512,21 +530,26 @@
     margin-top: 1.5rem;
   }
   h2 {
-    font-size: 1rem;
-    font-weight: 600;
+    margin: 0 0 0.5rem;
+    font-size: 1.05rem;
+  }
+  .panel {
+    display: inline-block;
+    padding: 12px 14px;
   }
   .empty {
     width: 120px;
     height: 60px;
-    border: 1px dashed #c7c7cc;
-    border-radius: 6px;
   }
   .match {
     font-weight: 600;
-    color: #6e6e73;
+    color: var(--muted);
   }
   .match.ok {
-    color: #1a7f37;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--repeat-tint);
+    color: var(--ink);
   }
   .match.ok::before {
     content: '✓ ';
