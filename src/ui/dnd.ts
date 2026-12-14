@@ -6,7 +6,7 @@ import type { Elem, Place } from '../game/builder';
 export const selected = writable<string | null>(null);
 
 export interface DropOptions {
-  onDrop(id: string, event: MouseEvent): void;
+  onDrop(id: string, event: MouseEvent | KeyboardEvent): void;
 }
 
 const DRAG_THRESHOLD = 4; // px: a press that moves less than this is a click
@@ -22,29 +22,76 @@ function targetAt(x: number, y: number): [Element, DropOptions] | undefined {
   return undefined;
 }
 
-/** Drops (and clicks while a chip is selected) on `node` call `onDrop`; null turns it off. */
+/** A key press, or the click a key fires on a button: no pointer position. */
+export function fromKeyboard(event: Pick<UIEvent, 'type' | 'detail'>): boolean {
+  // Pointer events always have detail 0, so only a click's detail tells.
+  return (
+    event.type.startsWith('key') ||
+    (event.type === 'click' && event.detail === 0)
+  );
+}
+
+/**
+ * Drops on `node`, clicks while a chip is selected and, for targets that
+ * aren't chips, Enter or Space call `onDrop`; null turns the target off.
+ */
 export const dropTarget: Action<HTMLElement, DropOptions | null> = (
   node,
   initial,
 ) => {
   let options = initial;
+  const added: string[] = []; // attributes this action set on the node
+  // Keyboard players Tab to a target and press Enter or Space. Chips are
+  // buttons and place through their own click (see draggable), so they're out.
+  const byKeyboard = () =>
+    options !== null &&
+    !draggables.has(node) &&
+    !(node instanceof HTMLButtonElement);
   const sync = () => {
     if (options) targets.set(node, options);
     else targets.delete(node);
+    // A role set in the markup (such as group) wins over button.
+    if (byKeyboard()) {
+      for (const [name, value] of [
+        ['tabindex', '0'],
+        ['role', 'button'],
+      ]) {
+        if (node.hasAttribute(name)) continue;
+        node.setAttribute(name, value);
+        added.push(name);
+      }
+    } else {
+      for (const name of added.splice(0)) node.removeAttribute(name);
+    }
   };
   sync();
 
-  // Chips handle their own clicks (see draggable); buttons inside keep theirs.
-  function onClick(e: MouseEvent) {
+  function activate(e: MouseEvent | KeyboardEvent) {
     const id = get(selected);
     if (!options || id === null || draggables.has(node)) return;
-    const control = (e.target as Element).closest('button, input, label, a');
-    if (control && control !== node && node.contains(control)) return;
     e.stopPropagation(); // the innermost target wins
     selected.set(null);
     options.onDrop(id, e);
   }
+
+  // Chips handle their own clicks (see draggable); buttons inside keep theirs.
+  function onClick(e: MouseEvent) {
+    const control = (e.target as Element).closest('button, input, label, a');
+    if (control && control !== node && node.contains(control)) return;
+    activate(e);
+  }
+
+  // Only presses on the target itself: keys on the chips inside bubble up,
+  // and a chip's own Enter must stay a native click.
+  function onKeyDown(e: KeyboardEvent) {
+    if (!byKeyboard() || e.target !== node) return;
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); // Space would scroll the page
+    activate(e);
+  }
+
   node.addEventListener('click', onClick);
+  node.addEventListener('keydown', onKeyDown);
 
   return {
     update(next) {
@@ -54,6 +101,7 @@ export const dropTarget: Action<HTMLElement, DropOptions | null> = (
     destroy() {
       targets.delete(node);
       node.removeEventListener('click', onClick);
+      node.removeEventListener('keydown', onKeyDown);
     },
   };
 };

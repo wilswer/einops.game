@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createBuilder, move, type BuilderState } from '../game/builder';
-import { placeInGap, placeOnChip } from './dnd';
+import { fromKeyboard, placeInGap, placeOnChip } from './dnd';
 
 const axes = ['a', 'b', 'c', 'd'].map((name) => ({ name, size: 2 }));
 
@@ -96,5 +96,18 @@ describe('placeInGap', () => {
       ['a'],
       ['b'],
     ]);
+  });
+});
+
+describe('fromKeyboard', () => {
+  it('is true for key events and the click a key fires on a button', () => {
+    expect(fromKeyboard({ type: 'keydown', detail: 0 })).toBe(true);
+    expect(fromKeyboard({ type: 'click', detail: 0 })).toBe(true);
+  });
+
+  it('is false for mouse clicks and pointer drops', () => {
+    expect(fromKeyboard({ type: 'click', detail: 1 })).toBe(false);
+    // pointer events always carry detail 0, so detail alone can't tell
+    expect(fromKeyboard({ type: 'pointerup', detail: 0 })).toBe(false);
   });
 });

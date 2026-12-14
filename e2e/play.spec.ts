@@ -55,6 +55,43 @@ test('drag and drop places a chip', async ({ page }) => {
   await expect(page.getByTestId('chip-h')).toHaveCount(0);
 });
 
+/** Keyboard: focus an element and press a key, as Tab and Enter would. */
+async function press(page: Page, testid: string, key = 'Enter') {
+  await page.getByTestId(testid).focus();
+  await page.keyboard.press(key);
+}
+
+test('keyboard places chips in the output zone and in a gap', async ({
+  page,
+}) => {
+  await page.goto('/#/level/merge-02');
+  await press(page, 'chip-h');
+  await press(page, 'output-zone');
+  await expect(page.getByTestId('out-chip-h')).toBeVisible();
+
+  await press(page, 'chip-b');
+  const gap0 = page.getByRole('button', {
+    name: 'Insert a new group at position 1',
+  });
+  await gap0.focus();
+  await page.keyboard.press('Space');
+  await press(page, 'chip-w');
+  await press(page, 'output-zone');
+  await expect(page.getByTestId('code-line')).toHaveText(
+    "rearrange(x, 'b h w -> b h w')",
+  );
+});
+
+test('keyboard merges after an output chip', async ({ page }) => {
+  await page.goto('/#/level/shapes-01');
+  await place(page, 'w');
+  await press(page, 'chip-h');
+  await press(page, 'out-chip-w');
+  await expect(page.getByTestId('code-line')).toHaveText(
+    "rearrange(x, 'h w -> (w h)')",
+  );
+});
+
 test('progress survives reload', async ({ page }) => {
   await page.goto('/#/level/shapes-01');
   await place(page, 'w');

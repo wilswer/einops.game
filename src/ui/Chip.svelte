@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { draggable, dropTarget, selected, type DropOptions } from './dnd';
+  import {
+    draggable,
+    dropTarget,
+    fromKeyboard,
+    selected,
+    type DropOptions,
+  } from './dnd';
 
   let {
     id,
@@ -14,7 +20,7 @@
     size?: number;
     kind?: 'axis' | 'new' | 'unit';
     testid: string;
-    /** Makes the chip a drop target; `after` = dropped on its right half. */
+    /** Makes the chip a drop target; `after` = its right half, or a key. */
     ondropside?: (dropped: string, after: boolean) => void;
   } = $props();
 
@@ -24,8 +30,11 @@
     ondropside
       ? {
           onDrop(dropped, event) {
+            // A key press has no pointer position: it merges after the chip.
+            if (fromKeyboard(event)) return ondropside(dropped, true);
             const r = el!.getBoundingClientRect();
-            ondropside(dropped, event.clientX > r.left + r.width / 2);
+            const x = (event as MouseEvent).clientX;
+            ondropside(dropped, x > r.left + r.width / 2);
           },
         }
       : null,

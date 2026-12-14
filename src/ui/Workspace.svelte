@@ -108,6 +108,7 @@
 {#snippet gap(at: number)}
   <span
     class="gap"
+    aria-label="Insert a new group at position {at + 1}"
     data-testid="gap-{at}"
     use:dropTarget={{
       onDrop: (id) => place(id, placeInGap(builder.output, id, at)),
@@ -146,6 +147,8 @@
     <p class="label">Input axes</p>
     <div
       class="tray"
+      role="group"
+      aria-label="Return to the input axes"
       data-testid="tray"
       use:dropTarget={{ onDrop: (id) => place(id, { to: 'tray' }) }}
     >
@@ -190,6 +193,8 @@
     <p class="label">Output: drop axes here, drop one onto another to merge</p>
     <div
       class="output"
+      role="group"
+      aria-label="Add as a new output group"
       data-testid="output-zone"
       use:dropTarget={{
         onDrop: (id) => place(id, { to: 'gap', at: builder.output.length }),
@@ -214,6 +219,8 @@
       <div class="row">
         <div
           class="bin"
+          role="group"
+          aria-label="Drop here to reduce over this axis"
           data-testid="bin"
           use:dropTarget={{ onDrop: (id) => place(id, { to: 'bin' }) }}
         >
