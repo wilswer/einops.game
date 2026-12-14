@@ -1,0 +1,11 @@
+{
+  "id": "shapes-02",
+  "title": "One row",
+  "start": { "shape": [1, 5], "axes": ["h", "w"] },
+  "solution": [{ "op": "rearrange", "pattern": "h w -> w h" }],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "An axis of size 1 is still an axis. You can move it like any other.",
+    "Look at the target's shape: where did the axis of size 1 end up?"
+  ]
+}

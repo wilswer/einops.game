@@ -1,0 +1,12 @@
+{
+  "id": "einops-basics",
+  "title": "einops basics",
+  "renderer": "tiles",
+  "chapters": [
+    {
+      "id": "shapes",
+      "title": "Shapes and axes",
+      "levels": ["shapes-01", "shapes-02", "shapes-03"]
+    }
+  ]
+}

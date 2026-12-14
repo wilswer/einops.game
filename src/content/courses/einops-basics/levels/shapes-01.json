@@ -1,0 +1,12 @@
+{
+  "id": "shapes-01",
+  "title": "Turn it sideways",
+  "start": { "shape": [2, 3], "axes": ["h", "w"] },
+  "solution": [{ "op": "rearrange", "pattern": "h w -> w h" }],
+  "allowed_ops": ["rearrange"],
+  "intro": "Welcome! A tensor is a block of numbers. Its axes are the directions you can walk through it, and its shape says how long each axis is. This tensor has shape (2, 3): 2 rows along the axis h and 3 columns along the axis w. To play, drag the axis chips into the output in the order you want. The code underneath is real einops, so everything you learn here works in Python. Your goal is the target tensor: make your output match it.",
+  "hints": [
+    "Compare the target's shape with yours. Which axis is now first?",
+    "Both axes are still there, so nothing is added or removed. Only their order changes."
+  ]
+}

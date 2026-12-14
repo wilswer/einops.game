@@ -1,0 +1,11 @@
+{
+  "id": "shapes-03",
+  "title": "Same shape, new order",
+  "start": { "shape": [3, 3], "axes": ["h", "w"] },
+  "solution": [{ "op": "rearrange", "pattern": "h w -> w h" }],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "The shape is (3, 3) before and after, but the numbers are not in the same places.",
+    "Check where the 1 and the 3 sit in the target. Which axis do they run along now?"
+  ]
+}
