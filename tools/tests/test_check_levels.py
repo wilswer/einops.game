@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+from check_levels import write_targets
 from levels_lib import check_course
 
 GOOD = {
@@ -88,3 +89,41 @@ def test_failing_solution_reports_einops_error(tmp_path):
     bad = {**GOOD, "solution": [{"op": "rearrange", "pattern": "h w -> w x"}]}
     problems, _ = run(tmp_path, [bad])
     assert any("a-01" in line and "einops" in line for line in problems)
+
+
+def test_empty_chapter_fails(tmp_path):
+    course = build(tmp_path, [GOOD])
+    doc = json.loads((course / "course.json").read_text())
+    doc["chapters"].append({"id": "empty-ch", "title": "E", "levels": []})
+    (course / "course.json").write_text(json.dumps(doc))
+    problems, _ = check_course(course, tmp_path / "assets")
+    assert mentions(problems, "empty-ch")
+
+
+def test_duplicate_id_within_course_fails(tmp_path):
+    problems, _ = run(tmp_path, [GOOD], listed=["a-01", "a-01"])
+    assert any("a-01" in line and "duplicate" in line for line in problems)
+
+
+def test_duplicate_id_across_courses_fails(tmp_path):
+    seen: set[str] = set()
+    first = build(tmp_path / "one", [GOOD])
+    second = build(tmp_path / "two", [GOOD])
+    assert check_course(first, tmp_path / "one" / "assets", seen)[0] == []
+    problems, _ = check_course(second, tmp_path / "two" / "assets", seen)
+    assert any("a-01" in line and "duplicate" in line for line in problems)
+
+
+def test_cli_writes_identical_targets_twice(tmp_path):
+    courses = tmp_path / "courses"
+    # Listed out of order, so sorted keys differ from insertion order.
+    build(courses / "x", [{**GOOD, "id": "a-02"}, GOOD])
+    out = tmp_path / "out" / "targets.json"
+    assert write_targets(courses / "x", courses / "x" / "assets", out) == 0
+    first = out.read_bytes()
+    assert write_targets(courses / "x", courses / "x" / "assets", out) == 0
+    assert out.read_bytes() == first
+    assert first.endswith(b"\n")
+    doc = json.loads(first)
+    assert list(doc) == sorted(doc)
+    assert doc["a-01"]["values"] == [0, 3, 1, 4, 2, 5]

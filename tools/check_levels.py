@@ -15,22 +15,27 @@ ASSETS = ROOT / "src" / "content" / "assets"
 OUT = ROOT / "fixtures" / "level-targets.json"
 
 
-def main() -> int:
+def write_targets(courses_dir: Path, assets_dir: Path, out: Path) -> int:
+    """Check every course under courses_dir; write targets to out if clean."""
     problems: list[str] = []
     targets: dict[str, dict] = {}
     seen: set[str] = set()
-    for course_json in sorted(COURSES.glob("*/course.json")):
-        p, t = check_course(course_json.parent, ASSETS, seen)
+    for course_json in sorted(courses_dir.glob("*/course.json")):
+        p, t = check_course(course_json.parent, assets_dir, seen)
         problems += p
         targets.update(t)
     for line in problems:
         print(line)
     if problems:
         return 1
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(json.dumps(targets, sort_keys=True, indent=1) + "\n")
-    print(f"wrote {len(targets)} level targets to {OUT}")
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(targets, sort_keys=True, indent=1) + "\n")
+    print(f"wrote {len(targets)} level targets to {out}")
     return 0
+
+
+def main() -> int:
+    return write_targets(COURSES, ASSETS, OUT)
 
 
 if __name__ == "__main__":
