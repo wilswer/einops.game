@@ -1,7 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { formatValue } from './format';
+import { formatShape, formatStars, formatValue } from './format';
 import { originColor } from './colors';
 import { DRAW_CAP, tileIndex, tileLayout, tooBig } from './layout';
+
+describe('formatShape', () => {
+  it('prints numpy style', () => {
+    expect(formatShape([])).toBe('()');
+    expect(formatShape([6])).toBe('(6,)');
+    expect(formatShape([2, 3])).toBe('(2, 3)');
+    expect(formatShape([2, 3, 4])).toBe('(2, 3, 4)');
+  });
+});
+
+describe('formatStars', () => {
+  it('prints filled and empty stars, nothing when unsolved', () => {
+    expect(formatStars(undefined)).toBe('');
+    expect(formatStars(1)).toBe('★☆☆');
+    expect(formatStars(2)).toBe('★★☆');
+    expect(formatStars(3)).toBe('★★★');
+  });
+});
 
 describe('formatValue', () => {
   it('prints whole numbers as integers', () => {
