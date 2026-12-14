@@ -216,6 +216,14 @@ describe('splitAxis rejects', () => {
     expect(s).toEqual(before);
   });
 
+  it('rejects a part named like a unit in the output', () => {
+    const s = addUnit(fresh(), 0);
+    expect(splitAxis(s, 'w', [p('u1', 2), p('u2', null)])).toEqual({
+      ok: false,
+      message: 'u1 is already used.',
+    });
+  });
+
   it('lists every factor when the product is wrong', () => {
     const r = splitAxis(fresh(), 'w', [p('a', 2), p('b2', 2), p('c', 3)]);
     expect(r).toEqual({

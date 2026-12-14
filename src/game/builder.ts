@@ -138,12 +138,13 @@ export function splitAxis(
   if (!info) return fail(`${axis} isn't an axis here.`);
   if (parts.length < 2) return fail('Split into at least two parts.');
 
-  // Names used elsewhere: other axes and the parts of other splits.
-  const used = new Set(
-    s.axes
+  // Names used elsewhere: other axes, the parts of other splits and unit ids.
+  const used = new Set([
+    ...s.axes
       .filter((a) => a.name !== axis)
       .flatMap((a) => s.splits[a.name]?.map((p) => p.name) ?? [a.name]),
-  );
+    ...s.output.flat().flatMap((e) => (e.kind === 'unit' ? [e.id] : [])),
+  ]);
   for (const { name } of parts) {
     if (!isValidAxisName(name)) return fail(`${name} isn't a valid axis name.`);
     if (used.has(name)) return fail(`${name} is already used.`);
