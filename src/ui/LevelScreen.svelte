@@ -1,8 +1,8 @@
 <script lang="ts">
   import { courses, progress } from './appState';
-  import { findLevel } from '../game/course';
+  import { findLevel, nextLevelId } from '../game/course';
   import type { BuilderState } from '../game/builder';
-  import { stepToPython } from '../game/codegen';
+  import { solutionToPython, stepToPython } from '../game/codegen';
   import {
     commit,
     current,
@@ -17,6 +17,8 @@
   import TensorView from './TensorView.svelte';
   import NotFound from './NotFound.svelte';
   import Workspace from './Workspace.svelte';
+  import IntroPanel from './IntroPanel.svelte';
+  import Hints from './Hints.svelte';
 
   let { id }: { id: string } = $props();
 
@@ -29,6 +31,33 @@
     session = commit(session, builder);
     if (isSolved(session)) {
       progress.record(id, session.committed.length, ref.level.par);
+    }
+  }
+  let copyState = $state<'idle' | 'copied' | 'failed'>('idle');
+  let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+  let copiedCode = $state('');
+  // Back to idle whenever the level or its solved state changes.
+  $effect(() => {
+    void id;
+    void (session && isSolved(session));
+    copyState = 'idle';
+    clearTimeout(copiedTimer);
+  });
+
+  async function onCopy() {
+    if (!ref || !session) return;
+    const code = solutionToPython(
+      ref.level,
+      session.committed.map((c) => c.step),
+    );
+    clearTimeout(copiedTimer);
+    try {
+      await navigator.clipboard.writeText(code);
+      copyState = 'copied';
+      copiedTimer = setTimeout(() => (copyState = 'idle'), 2000);
+    } catch {
+      copiedCode = code;
+      copyState = 'failed';
     }
   }
   function onUndo() {
@@ -54,9 +83,11 @@
     {course.file.title} · Chapter {chapterIndex}: {chapter.title} · Level {levelIndex +
       1} · par {level.par}
   </p>
-  {#if level.file.intro}
-    <p class="intro">{level.file.intro}</p>
-  {/if}
+  {#key level.file.id}
+    {#if level.file.intro}
+      <IntroPanel text={level.file.intro} />
+    {/if}
+  {/key}
 
   <div class="views">
     <section>
@@ -93,14 +124,31 @@
     />
   {/key}
 
+  {#key level.file.id}
+    <Hints {level} />
+  {/key}
+
   {#if solved}
+    {@const nextId = nextLevelId(course, id)}
     <p class="banner" role="status" data-testid="solved-banner">
       <span class="stars" data-testid="stars">
         {formatStars(stars(steps, level.par))}
       </span>
       Solved in {steps}
       {steps === 1 ? 'step' : 'steps'} (par {level.par})
+      <button type="button" data-testid="copy-btn" onclick={onCopy}>
+        {copyState === 'copied' ? 'Copied' : 'Copy as Python'}
+      </button>
+      {#if nextId}
+        <a class="next" data-testid="next-btn" href={`#/level/${nextId}`}>
+          Next level →
+        </a>
+      {/if}
     </p>
+    {#if copyState === 'failed'}
+      <p role="alert">Couldn't copy. Select the code below.</p>
+      <pre data-testid="copy-fallback">{copiedCode}</pre>
+    {/if}
   {/if}
 
   <section class="steps">
@@ -119,8 +167,13 @@
   .header {
     color: #666;
   }
-  .intro {
-    max-width: 40rem;
+  .next {
+    margin-left: 0.75rem;
+  }
+  pre {
+    font:
+      14px ui-monospace,
+      monospace;
   }
   .views {
     display: flex;
