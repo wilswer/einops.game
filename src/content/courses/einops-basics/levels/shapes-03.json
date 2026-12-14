@@ -1,6 +1,7 @@
 {
   "id": "shapes-03",
   "title": "Same shape, new order",
+  "mode": "learn",
   "start": { "shape": [3, 3], "axes": ["h", "w"] },
   "solution": [{ "op": "rearrange", "pattern": "h w -> w h" }],
   "allowed_ops": ["rearrange"],

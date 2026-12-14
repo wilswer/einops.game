@@ -73,6 +73,8 @@ def _check_level(level_id, level, renderer, assets_dir, is_first, problems, warn
         p(
             f"level {level_id}: start.axes has {len(axes)} names, shape has rank {len(shape)}"
         )
+    if level.get("mode") not in ("learn", "puzzle"):
+        p(f'level {level_id}: mode must be "learn" or "puzzle"')
     if not level.get("hints"):
         p(f"level {level_id}: hints is empty")
     if is_first and not level.get("intro"):

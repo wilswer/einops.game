@@ -17,6 +17,8 @@ export interface Committed {
 export interface Session {
   level: ResolvedLevel;
   committed: Committed[];
+  /** Every commit made, undone or not; stars count these. */
+  commits: number;
 }
 export type Preview =
   | {
@@ -29,7 +31,7 @@ export type Preview =
   | { ok: false; message: string };
 
 export function startSession(level: ResolvedLevel): Session {
-  return { level, committed: [] };
+  return { level, committed: [], commits: 0 };
 }
 
 export function current(s: Session): { tensor: Tensor; axes: AxisInfo[] } {
@@ -64,7 +66,11 @@ export function preview(s: Session, b: BuilderState): Preview {
 }
 
 export function commit(s: Session, b: BuilderState): Session {
-  return { ...s, committed: [...s.committed, run(s, b)] };
+  return {
+    ...s,
+    committed: [...s.committed, run(s, b)],
+    commits: s.commits + 1,
+  };
 }
 
 export function undo(s: Session): Session {
@@ -79,7 +85,7 @@ export function isSolved(s: Session): boolean {
   return tensorsEqual(current(s).tensor, s.level.target);
 }
 
-export function stars(steps: number, par: number): 1 | 2 | 3 {
-  if (steps <= par) return 3;
-  return steps === par + 1 ? 2 : 1;
+export function stars(commits: number, par: number): 1 | 2 | 3 {
+  if (commits <= par) return 3;
+  return commits === par + 1 ? 2 : 1;
 }

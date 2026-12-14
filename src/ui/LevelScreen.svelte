@@ -30,7 +30,7 @@
     if (!ref || !session) return;
     session = commit(session, builder);
     if (isSolved(session)) {
-      progress.record(id, session.committed.length, ref.level.par);
+      progress.record(id, session.commits, ref.level.par);
     }
   }
   let copyState = $state<'idle' | 'copied' | 'failed'>('idle');
@@ -76,6 +76,7 @@
   {@const play = session}
   {@const now = current(play)}
   {@const steps = play.committed.length}
+  {@const commits = play.commits}
   {@const solved = isSolved(play)}
   <p><a href="#/">← Course map</a></p>
   <h1>{level.file.title}</h1>
@@ -116,6 +117,7 @@
   {#key level.file.id}
     <Workspace
       {level}
+      mode={level.file.mode}
       session={play}
       disabled={solved}
       oncommit={onCommit}
@@ -132,10 +134,10 @@
     {@const nextId = nextLevelId(course, id)}
     <p class="banner" role="status" data-testid="solved-banner">
       <span class="stars" data-testid="stars">
-        {formatStars(stars(steps, level.par))}
+        {formatStars(stars(commits, level.par))}
       </span>
-      Solved in {steps}
-      {steps === 1 ? 'step' : 'steps'} (par {level.par})
+      Solved in {commits}
+      {commits === 1 ? 'commit' : 'commits'} (par {level.par})
       <button type="button" data-testid="copy-btn" onclick={onCopy}>
         {copyState === 'copied' ? 'Copied' : 'Copy as Python'}
       </button>
@@ -152,7 +154,7 @@
   {/if}
 
   <section class="steps">
-    <p data-testid="step-count">Steps: {steps} · par {level.par}</p>
+    <p data-testid="step-count">Commits: {commits} · par {level.par}</p>
     {#if steps > 0}
       <ol>
         {#each play.committed as done, i (i)}

@@ -1,6 +1,7 @@
 {
   "id": "merge-02",
   "title": "Side by side",
+  "mode": "puzzle",
   "start": { "shape": [2, 3, 4], "axes": ["b", "h", "w"] },
   "solution": [{ "op": "rearrange", "pattern": "b h w -> h (b w)" }],
   "allowed_ops": ["rearrange"],

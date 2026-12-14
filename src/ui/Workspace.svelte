@@ -5,7 +5,7 @@
   import type { BuilderState, Elem, Place, SplitPart } from '../game/builder';
   import { stepToPython } from '../game/codegen';
   import { current, preview, type Session } from '../game/session';
-  import type { ResolvedLevel } from '../game/types';
+  import type { Mode, ResolvedLevel } from '../game/types';
   import { dropTarget, placeInGap, placeOnChip, selected } from './dnd';
   import { formatShape } from './format';
   import Chip from './Chip.svelte';
@@ -14,6 +14,7 @@
 
   let {
     level,
+    mode,
     session,
     disabled,
     oncommit,
@@ -21,6 +22,7 @@
     onreset,
   }: {
     level: ResolvedLevel;
+    mode: Mode; // puzzle levels hide the live result
     session: Session;
     disabled: boolean; // solved: only undo and reset still work
     oncommit: (builder: BuilderState) => void;
@@ -303,7 +305,7 @@
   </div>
 </div>
 
-{#if !disabled}
+{#if !disabled && mode === 'learn'}
   <div class="result">
     <section>
       <h2>
@@ -329,6 +331,10 @@
     >
       {verdict}
     </p>
+  </div>
+{:else if !disabled && step.ok && !result.ok}
+  <div class="result">
+    <p class="match" data-testid="match-indicator">{result.message}</p>
   </div>
 {/if}
 

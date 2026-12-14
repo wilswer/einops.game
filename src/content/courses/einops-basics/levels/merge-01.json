@@ -1,6 +1,7 @@
 {
   "id": "merge-01",
   "title": "Flatten",
+  "mode": "learn",
   "start": { "shape": [2, 3], "axes": ["h", "w"] },
   "solution": [{ "op": "rearrange", "pattern": "h w -> (h w)" }],
   "allowed_ops": ["rearrange"],

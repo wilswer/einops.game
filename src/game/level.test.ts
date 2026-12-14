@@ -39,6 +39,16 @@ describe('resolveLevel', () => {
     ]);
   });
 
+  it('rejects a missing or unknown mode', () => {
+    const file = found!.level.file;
+    const bad = (mode: unknown) =>
+      resolveLevel({ ...file, mode } as unknown as LevelFile, 'tiles');
+    const msg = `level ${file.id}: mode must be "learn" or "puzzle"`;
+    expect(() => bad(undefined)).toThrow(msg);
+    expect(() => bad('hard')).toThrow(msg);
+    expect(() => bad('puzzle')).not.toThrow();
+  });
+
   it("prefers the level's renderer", () => {
     const file: LevelFile = { ...found!.level.file, renderer: 'pixels' };
     expect(resolveLevel(file, 'tiles').renderer).toBe('pixels');

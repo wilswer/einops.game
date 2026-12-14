@@ -1,6 +1,7 @@
 {
   "id": "shapes-01",
   "title": "Turn it sideways",
+  "mode": "learn",
   "start": { "shape": [2, 3], "axes": ["h", "w"] },
   "solution": [{ "op": "rearrange", "pattern": "h w -> w h" }],
   "allowed_ops": ["rearrange"],

@@ -4,11 +4,14 @@ export interface AxisInfo {
   name: string;
   size: number;
 }
+/** Learning levels show the live result; puzzle levels hide it. */
+export type Mode = 'learn' | 'puzzle';
 export type Renderer = 'tiles' | 'pixels';
 export type Fill = 'arange' | { values: number[] } | { image: 'letters' };
 export interface LevelFile {
   id: string;
   title: string;
+  mode: Mode;
   start: { shape: number[]; axes: string[]; fill?: Fill };
   solution: Step[];
   allowed_ops: Op[];

@@ -7,6 +7,7 @@ from levels_lib import check_course
 GOOD = {
     "id": "a-01",
     "title": "T",
+    "mode": "learn",
     "start": {"shape": [2, 3], "axes": ["h", "w"]},
     "solution": [{"op": "rearrange", "pattern": "h w -> w h"}],
     "allowed_ops": ["rearrange"],
@@ -65,6 +66,17 @@ def test_solution_op_not_allowed_fails(tmp_path):
     bad = {**GOOD, "allowed_ops": ["reduce"]}
     problems, _ = run(tmp_path, [bad])
     assert mentions(problems, "a-01")
+
+
+def test_missing_mode_is_a_problem(tmp_path):
+    bad = {k: v for k, v in GOOD.items() if k != "mode"}
+    problems, _ = run(tmp_path, [bad])
+    assert 'level a-01: mode must be "learn" or "puzzle"' in problems
+
+
+def test_unknown_mode_is_a_problem(tmp_path):
+    problems, _ = run(tmp_path, [{**GOOD, "mode": "hard"}])
+    assert 'level a-01: mode must be "learn" or "puzzle"' in problems
 
 
 def test_first_level_without_intro_fails(tmp_path):

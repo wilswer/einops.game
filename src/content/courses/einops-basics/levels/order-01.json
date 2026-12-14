@@ -1,6 +1,7 @@
 {
   "id": "order-01",
   "title": "Swap the last two",
+  "mode": "learn",
   "start": { "shape": [2, 3, 4], "axes": ["b", "h", "w"] },
   "solution": [{ "op": "rearrange", "pattern": "b h w -> b w h" }],
   "allowed_ops": ["rearrange"],

@@ -25,6 +25,7 @@ import type { LevelFile } from './types';
 const FILE: LevelFile = {
   id: 'test-level',
   title: 'Test',
+  mode: 'learn',
   start: { shape: [2, 3, 4], axes: ['b', 'h', 'w'] },
   solution: [{ op: 'rearrange', pattern: 'b h w -> h (b w)', sizes: {} }],
   allowed_ops: ['rearrange', 'reduce', 'repeat'],
@@ -77,6 +78,18 @@ describe('session', () => {
     expect(reset(s1).committed).toHaveLength(0);
     expect(s1.committed).toHaveLength(1);
     expect(undo(s0).committed).toHaveLength(0);
+  });
+
+  it('commits counts every commit, even undone ones', () => {
+    const s0 = startSession(level());
+    expect(s0.commits).toBe(0);
+    const s1 = commit(s0, solutionBuilder());
+    const s2 = commit(undo(s1), solutionBuilder());
+    expect(s2.committed).toHaveLength(1);
+    expect(s2.commits).toBe(2);
+    const s3 = reset(s2);
+    expect(s3.committed).toHaveLength(0);
+    expect(s3.commits).toBe(2);
   });
 
   it('an incomplete commit throws and leaves the session unchanged', () => {

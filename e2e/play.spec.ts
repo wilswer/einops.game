@@ -19,13 +19,66 @@ test('solves merge-02 by clicking', async ({ page }) => {
   await expect(page.getByTestId('code-line')).toContainText(
     "rearrange(x, 'b h w -> h (b w)')",
   );
-  await expect(page.getByTestId('match-indicator')).toHaveText(
-    'Matches the target',
-  );
   await page.getByTestId('commit-btn').click();
   await expect(page.getByTestId('solved-banner')).toBeVisible();
   await expect(page.getByTestId('stars')).toHaveText('★★★');
   await expect(page.getByTestId('commit-btn')).toBeDisabled();
+});
+
+/** Builds `b h w -> h (b w)` on merge-02 without committing. */
+async function buildMerge02(page: Page) {
+  await place(page, 'h');
+  await place(page, 'b');
+  await page.getByTestId('chip-w').click();
+  const b = page.getByTestId('out-chip-b');
+  const box = await b.boundingBox();
+  if (!box) throw new Error('out-chip-b has no box');
+  await b.click({ position: { x: box.width * 0.8, y: box.height / 2 } });
+}
+
+test('puzzle levels hide the live result', async ({ page }) => {
+  await page.goto('/#/level/merge-02');
+  await buildMerge02(page);
+  await expect(page.getByTestId('code-line')).toContainText(
+    "rearrange(x, 'b h w -> h (b w)')",
+  );
+  await expect(page.getByText('Your result')).toHaveCount(0);
+  await expect(page.getByTestId('match-indicator')).toHaveCount(0);
+  await page.getByTestId('commit-btn').click();
+  await expect(page.getByTestId('stars')).toHaveText('★★★');
+  await expect(page.getByTestId('solved-banner')).toContainText(
+    'Solved in 1 commit (par 1)',
+  );
+});
+
+test('learning levels show the live result', async ({ page }) => {
+  await page.goto('/#/level/merge-01');
+  await place(page, 'h');
+  await page.getByTestId('chip-w').click();
+  const h = page.getByTestId('out-chip-h');
+  const box = await h.boundingBox();
+  if (!box) throw new Error('out-chip-h has no box');
+  await h.click({ position: { x: box.width * 0.8, y: box.height / 2 } });
+  await expect(page.getByTestId('code-line')).toContainText('(h w)');
+  await expect(page.getByTestId('match-indicator')).toHaveText(
+    'Matches the target',
+  );
+});
+
+test('every commit counts', async ({ page }) => {
+  await page.goto('/#/level/merge-02');
+  await place(page, 'h');
+  await place(page, 'b');
+  await place(page, 'w');
+  await page.getByTestId('commit-btn').click();
+  await page.getByTestId('undo-btn').click();
+  await buildMerge02(page);
+  await page.getByTestId('commit-btn').click();
+  await expect(page.getByTestId('stars')).toHaveText('★★☆');
+  await expect(page.getByTestId('solved-banner')).toContainText(
+    'Solved in 2 commits (par 1)',
+  );
+  await expect(page.getByTestId('step-count')).toHaveText('Commits: 2 · par 1');
 });
 
 test('a wrong step can be undone', async ({ page }) => {
@@ -37,11 +90,11 @@ test('a wrong step can be undone', async ({ page }) => {
     "Doesn't match the target yet",
   );
   await page.getByTestId('commit-btn').click();
-  await expect(page.getByTestId('step-count')).toHaveText('Steps: 1 · par 1');
+  await expect(page.getByTestId('step-count')).toHaveText('Commits: 1 · par 1');
   await expect(page.getByText('After step 1 · shape (3, 2, 4)')).toBeVisible();
 
   await page.getByTestId('undo-btn').click();
-  await expect(page.getByTestId('step-count')).toHaveText('Steps: 0 · par 1');
+  await expect(page.getByTestId('step-count')).toHaveText('Commits: 1 · par 1');
   await expect(page.getByText('Start · shape (2, 3, 4)')).toBeVisible();
   await expect(page.getByTestId('chip-b')).toBeVisible();
 });

@@ -1,6 +1,7 @@
 {
   "id": "shapes-02",
   "title": "One row",
+  "mode": "learn",
   "start": { "shape": [1, 5], "axes": ["h", "w"] },
   "solution": [{ "op": "rearrange", "pattern": "h w -> w h" }],
   "allowed_ops": ["rearrange"],

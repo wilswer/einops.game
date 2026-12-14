@@ -3,12 +3,12 @@ import { stars } from './session';
 export const PROGRESS_KEY = 'einops.game/progress/v1';
 
 export interface LevelProgress {
-  bestSteps: number;
+  bestCommits: number;
   stars: 1 | 2 | 3;
 }
 export interface ProgressStore {
   get(id: string): LevelProgress | undefined;
-  record(id: string, steps: number, par: number): LevelProgress; // keeps the fewest steps
+  record(id: string, commits: number, par: number): LevelProgress; // keeps the fewest commits
   all(): Record<string, LevelProgress>;
 }
 
@@ -16,9 +16,9 @@ function isProgress(v: unknown): v is LevelProgress {
   if (typeof v !== 'object' || v === null) return false;
   const p = v as Record<string, unknown>;
   return (
-    typeof p.bestSteps === 'number' &&
-    Number.isInteger(p.bestSteps) &&
-    p.bestSteps > 0 &&
+    typeof p.bestCommits === 'number' &&
+    Number.isInteger(p.bestCommits) &&
+    p.bestCommits > 0 &&
     (p.stars === 1 || p.stars === 2 || p.stars === 3)
   );
 }
@@ -39,7 +39,8 @@ function load(
       return out;
     }
     for (const [id, v] of Object.entries(parsed)) {
-      if (isProgress(v)) out[id] = { bestSteps: v.bestSteps, stars: v.stars };
+      if (isProgress(v))
+        out[id] = { bestCommits: v.bestCommits, stars: v.stars };
     }
   } catch {
     // unreadable storage or corrupt JSON: start empty
@@ -54,12 +55,12 @@ export function createProgressStore(
   return {
     get: (id) => entries[id],
     all: () => ({ ...entries }),
-    record(id, steps, par) {
+    record(id, commits, par) {
       const old = entries[id];
-      if (old && old.bestSteps <= steps) return old;
+      if (old && old.bestCommits <= commits) return old;
       const next: LevelProgress = {
-        bestSteps: steps,
-        stars: stars(steps, par),
+        bestCommits: commits,
+        stars: stars(commits, par),
       };
       entries[id] = next;
       try {

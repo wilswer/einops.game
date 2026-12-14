@@ -21,6 +21,9 @@ export function resolveLevel(
   file: LevelFile,
   courseRenderer: Renderer,
 ): ResolvedLevel {
+  if (file.mode !== 'learn' && file.mode !== 'puzzle') {
+    throw new Error(`level ${file.id}: mode must be "learn" or "puzzle"`);
+  }
   const { shape, axes } = file.start;
   if (axes.length !== shape.length) {
     throw new Error(`level ${file.id}: axes and shape differ in length`);

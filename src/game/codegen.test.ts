@@ -8,6 +8,7 @@ function level(start: LevelFile['start'], solution: Step[] = []) {
   const file: LevelFile = {
     id: 't',
     title: 't',
+    mode: 'learn',
     start,
     solution,
     allowed_ops: ['rearrange', 'reduce', 'repeat'],
