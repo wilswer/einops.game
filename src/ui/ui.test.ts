@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import { formatValue } from './format';
+import { originColor } from './colors';
+import { DRAW_CAP, tileIndex, tileLayout, tooBig } from './layout';
+
+describe('formatValue', () => {
+  it('prints whole numbers as integers', () => {
+    expect(formatValue(3)).toBe('3');
+    expect(formatValue(-0)).toBe('0');
+    expect(formatValue(3 + 1e-12)).toBe('3');
+  });
+  it('rounds other values to 2 decimals', () => {
+    expect(formatValue(2.5)).toBe('2.5');
+    expect(formatValue(1 / 3)).toBe('0.33');
+  });
+  it('normalizes a rounded negative zero', () => {
+    expect(formatValue(-0.001)).toBe('0');
+  });
+});
+
+describe('originColor', () => {
+  it('ramps hue from 265 to 30', () => {
+    expect(originColor(0, 24)).toBe('hsl(265 70% 72%)');
+    expect(originColor(23, 24)).toBe('hsl(30 70% 72%)');
+  });
+  it('handles a single element', () => {
+    expect(originColor(0, 1)).toBe('hsl(265 70% 72%)');
+  });
+  it('uses gray for NO_ORIGIN', () => {
+    expect(originColor(-1, 24)).toBe('hsl(0 0% 82%)');
+  });
+});
+
+describe('tileLayout', () => {
+  it('lays out each rank', () => {
+    expect(tileLayout([])).toEqual({
+      gridRows: 1,
+      gridCols: 1,
+      rows: 1,
+      cols: 1,
+    });
+    expect(tileLayout([5])).toEqual({
+      gridRows: 1,
+      gridCols: 1,
+      rows: 1,
+      cols: 5,
+    });
+    expect(tileLayout([2, 3])).toEqual({
+      gridRows: 1,
+      gridCols: 1,
+      rows: 2,
+      cols: 3,
+    });
+    expect(tileLayout([2, 3, 4])).toEqual({
+      gridRows: 1,
+      gridCols: 2,
+      rows: 3,
+      cols: 4,
+    });
+    expect(tileLayout([2, 2, 3, 4])).toEqual({
+      gridRows: 2,
+      gridCols: 2,
+      rows: 3,
+      cols: 4,
+    });
+  });
+  it('maps grid positions to flat indices', () => {
+    expect(tileIndex(tileLayout([2, 3, 4]), 0, 1, 0, 0)).toBe(12);
+    expect(tileIndex(tileLayout([2, 2, 3, 4]), 1, 0, 2, 3)).toBe(
+      (1 * 2 + 0) * 12 + 2 * 4 + 3,
+    );
+  });
+});
+
+describe('tooBig', () => {
+  it('compares against the per-renderer cap', () => {
+    expect(DRAW_CAP).toEqual({ tiles: 400, pixels: 4096 });
+    expect(tooBig([20, 20, 20], 'tiles')).toBe(true);
+    expect(tooBig([6, 8, 8], 'pixels')).toBe(false);
+    // The brief lists [6,8,8] (384 elements) as too big for tiles, which
+    // contradicts the 400 cap; use 432 elements and the boundary instead.
+    expect(tooBig([6, 8, 9], 'tiles')).toBe(true);
+    expect(tooBig([20, 20], 'tiles')).toBe(false);
+    expect(tooBig([6, 8, 8], 'tiles')).toBe(false);
+  });
+});
