@@ -27,6 +27,11 @@ function groupLabel(g: Group): string {
   return parts.length === 1 ? parts[0] : `(${parts.join(' ')})`;
 }
 
+// Own properties only: axes named constructor, toString, ... are valid names.
+function ownSize(sizes: Sizes, name: string): number | undefined {
+  return Object.hasOwn(sizes, name) ? sizes[name] : undefined;
+}
+
 function checkSizes(sizes: Sizes): void {
   for (const [name, v] of Object.entries(sizes)) {
     if (!Number.isSafeInteger(v) || v <= 0) {
@@ -55,7 +60,7 @@ function resolveLeft(shape: readonly number[], left: Group[], sizes: Sizes) {
     const unknown: string[] = [];
     const resolved = group.map((t) => {
       const key = termKey(t, 'l', anon++);
-      const size = t.kind === 'anon' ? t.size : sizes[t.name];
+      const size = t.kind === 'anon' ? t.size : ownSize(sizes, t.name);
       if (size === undefined) unknown.push(key);
       else known.push(size);
       return { key, size };
@@ -95,7 +100,7 @@ function rightAxes(right: Group[], leftAxes: Axis[], sizes: Sizes): Axis[] {
     for (const t of group) {
       const key = termKey(t, 'r', anon++);
       const size =
-        t.kind === 'anon' ? t.size : (leftSize.get(key) ?? sizes[key]);
+        t.kind === 'anon' ? t.size : (leftSize.get(key) ?? ownSize(sizes, key));
       if (size === undefined) {
         throw new EinopsError(
           'size',

@@ -111,6 +111,48 @@ describe('ops origins', () => {
 });
 
 const errors: [string, () => Tensor, string, string?][] = [
+  ['negative size', () => rearrange(A([6]), '(a b) -> a b', { a: -2 }), 'size'],
+  ['NaN size', () => rearrange(A([6]), '(a b) -> a b', { a: NaN }), 'size'],
+  [
+    'Infinity size',
+    () => rearrange(A([6]), '(a b) -> a b', { a: Infinity }),
+    'size',
+  ],
+  [
+    'unsafe integer size',
+    () => rearrange(A([6]), '(a b) -> a b', { a: 2 ** 53 }),
+    'size',
+  ],
+  [
+    'NaN size on a new axis',
+    () => repeat(A([2]), 'h -> h r', { r: NaN }),
+    'size',
+  ],
+  [
+    'Infinity size on a new axis',
+    () => repeat(A([2]), 'h -> h r', { r: Infinity }),
+    'size',
+  ],
+  [
+    'unsafe size on a new axis',
+    () => repeat(A([2]), 'h -> h r', { r: 2 ** 53 }),
+    'size',
+  ],
+  [
+    'size key not in pattern',
+    () => rearrange(A([2, 3]), 'h w -> w h', { z: 2 }),
+    'unknown-axis',
+  ],
+  [
+    'anonymous on the right of reduce',
+    () => reduce(A([2, 3]), 'h w -> (h 2)', 'sum'),
+    'unsupported',
+  ],
+  [
+    'anonymous on the left of repeat',
+    () => repeat(A([4]), '(a 2) -> a r', { r: 2 }),
+    'unsupported',
+  ],
   [
     'rank error message',
     () => rearrange(A([2, 3]), 'b h w -> w h b'),
@@ -171,6 +213,28 @@ describe('ops errors', () => {
     expect(err).toBeInstanceOf(EinopsError);
     expect((err as EinopsError).code).toBe(code);
     if (message) expect((err as EinopsError).message).toBe(message);
+  });
+});
+
+describe('inherited property names as axes', () => {
+  it('constructor is a normal axis name with a size', () => {
+    const out = rearrange(A([6]), '(constructor b) -> constructor b', { b: 3 });
+    expect(out.shape).toEqual([2, 3]);
+    expect(out.values).toEqual(range(6));
+  });
+  it.each(['toString', 'valueOf', 'hasOwnProperty'])(
+    '%s needs no size',
+    (n) => {
+      const out = rearrange(A([2, 3]), `${n} w -> w ${n}`);
+      expect(out.shape).toEqual([3, 2]);
+      expect(out.values).toEqual([0, 3, 1, 4, 2, 5]);
+    },
+  );
+  it('repeat with a new axis named constructor still needs a size', () => {
+    expect(() => repeat(A([2]), 'h -> h constructor')).toThrow(EinopsError);
+    expect(
+      repeat(A([2]), 'h -> h constructor', { constructor: 2 }).shape,
+    ).toEqual([2, 2]);
   });
 });
 
