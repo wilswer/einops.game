@@ -182,3 +182,42 @@ test('a split shows its parts and errors inline', async ({ page }) => {
   await expect(page.getByTestId('chip-w')).toBeVisible();
   await expect(page.getByTestId('out-chip-w1')).toHaveCount(0);
 });
+
+test('drag shows placement hints', async ({ page }) => {
+  await page.goto('/#/level/shapes-01');
+  const workspace = page.locator('.workspace');
+  await expect(workspace).not.toHaveClass(/placing/);
+
+  // The mouse can't scroll: bring the chip and the zone into one viewport.
+  await page.getByTestId('output-zone').scrollIntoViewIfNeeded();
+  const box = await page.getByTestId('chip-h').boundingBox();
+  if (!box) throw new Error('chip-h has no box');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 20, box.y + box.height / 2, {
+    steps: 4,
+  });
+  await expect(workspace).toHaveClass(/placing/);
+
+  const zone = await page.getByTestId('output-zone').boundingBox();
+  if (!zone) throw new Error('output-zone has no box');
+  await page.mouse.move(zone.x + zone.width / 2, zone.y + zone.height / 2, {
+    steps: 4,
+  });
+  await page.mouse.up();
+  await expect(workspace).not.toHaveClass(/placing/);
+  await expect(page.getByTestId('out-chip-h')).toBeVisible();
+});
+
+test('splitting clears the selection', async ({ page }) => {
+  await page.goto('/#/level/merge-02');
+  const workspace = page.locator('.workspace');
+  await page.getByTestId('chip-w').click();
+  await expect(workspace).toHaveClass(/placing/);
+
+  await page.getByTestId('split-btn-w').click();
+  await page.getByTestId('split-size-0').fill('2');
+  await page.getByTestId('split-ok').click();
+  await expect(page.getByTestId('chip-w1')).toBeVisible();
+  await expect(workspace).not.toHaveClass(/placing/);
+});

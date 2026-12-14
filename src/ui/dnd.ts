@@ -5,6 +5,9 @@ import type { Elem, Place } from '../game/builder';
 /** The chip picked for click-to-place; every chip and drop target shares it. */
 export const selected = writable<string | null>(null);
 
+/** The chip being dragged, from the first move past the threshold to the drop. */
+export const dragging = writable<string | null>(null);
+
 export interface DropOptions {
   onDrop(id: string, event: MouseEvent | KeyboardEvent): void;
 }
@@ -167,6 +170,7 @@ export const draggable: Action<HTMLElement, string> = (node, initial) => {
       if (moved < DRAG_THRESHOLD) return;
       ghost = startGhost(press);
       selected.set(null);
+      dragging.set(id);
     }
     e.preventDefault(); // no text selection while dragging
     ghost.style.translate = `${e.clientX - offset.x}px ${e.clientY - offset.y}px`;
@@ -192,6 +196,7 @@ export const draggable: Action<HTMLElement, string> = (node, initial) => {
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('pointercancel', onPointerCancel);
+    if (ghost) dragging.set(null);
     ghost?.remove();
     ghost = null;
     node.removeAttribute('data-dragging');

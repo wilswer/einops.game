@@ -6,7 +6,13 @@
   import { stepToPython } from '../game/codegen';
   import { current, preview, type Session } from '../game/session';
   import type { Mode, ResolvedLevel } from '../game/types';
-  import { dropTarget, placeInGap, placeOnChip, selected } from './dnd';
+  import {
+    dragging,
+    dropTarget,
+    placeInGap,
+    placeOnChip,
+    selected,
+  } from './dnd';
   import { formatShape } from './format';
   import Chip from './Chip.svelte';
   import SplitDialog from './SplitDialog.svelte';
@@ -76,12 +82,14 @@
     if (!r.ok) return r.message;
     builder = r.value;
     splitting = null;
+    selected.set(null); // the selected chip may be the axis just split
     return null;
   }
 
   function unsplit() {
     if (splitting) builder = B.unsplitAxis(builder, splitting);
     splitting = null;
+    selected.set(null);
   }
 
   // Commit, undo and reset start a new step: clear this step's UI state too.
@@ -130,7 +138,7 @@
   />
 {/snippet}
 
-<div class="workspace" class:placing={$selected !== null}>
+<div class="workspace" class:placing={$selected !== null || $dragging !== null}>
   <div class="builder" class:locked={disabled} inert={disabled}>
     <div class="row">
       {#each level.file.allowed_ops as op (op)}

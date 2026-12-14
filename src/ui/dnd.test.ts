@@ -1,6 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { get } from 'svelte/store';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBuilder, move, type BuilderState } from '../game/builder';
-import { fromKeyboard, placeInGap, placeOnChip } from './dnd';
+import {
+  dragging,
+  draggable,
+  fromKeyboard,
+  placeInGap,
+  placeOnChip,
+  selected,
+} from './dnd';
 
 const axes = ['a', 'b', 'c', 'd'].map((name) => ({ name, size: 2 }));
 
@@ -96,6 +104,77 @@ describe('placeInGap', () => {
       ['a'],
       ['b'],
     ]);
+  });
+});
+
+/**
+ * The tests run in node, so `draggable` gets a minimal fake DOM: a window that
+ * is an EventTarget, a chip node and a ghost clone. Pointer events are plain
+ * Events with the fields the action reads.
+ */
+function fakeNode() {
+  const node = new EventTarget() as unknown as HTMLElement;
+  const ghost = { style: {}, remove() {}, setAttribute() {} };
+  Object.assign(node, {
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }),
+    cloneNode: () => ({
+      ...ghost,
+      removeAttribute() {},
+      querySelectorAll: () => [],
+    }),
+    setAttribute() {},
+    removeAttribute() {},
+  });
+  return node;
+}
+
+function pointer(type: string, x: number, y: number): Event {
+  return Object.assign(new Event(type, { cancelable: true }), {
+    isPrimary: true,
+    button: 0,
+    pointerId: 1,
+    clientX: x,
+    clientY: y,
+  });
+}
+
+describe('dragging', () => {
+  const win = new EventTarget();
+  let cleanup: { destroy?(): void } | void;
+
+  beforeEach(() => {
+    vi.stubGlobal('window', win);
+    vi.stubGlobal('document', {
+      body: { append() {} },
+      elementFromPoint: () => null,
+    });
+    const node = fakeNode();
+    cleanup = draggable(node, 'a');
+    node.dispatchEvent(pointer('pointerdown', 0, 0));
+  });
+
+  afterEach(() => {
+    cleanup?.destroy?.();
+    vi.unstubAllGlobals();
+    dragging.set(null);
+    selected.set(null);
+  });
+
+  it('is set past the threshold and cleared on drop', () => {
+    expect(get(dragging)).toBeNull();
+    win.dispatchEvent(pointer('pointermove', 2, 0)); // under 4 px: a click
+    expect(get(dragging)).toBeNull();
+    win.dispatchEvent(pointer('pointermove', 20, 0));
+    expect(get(dragging)).toBe('a');
+    win.dispatchEvent(pointer('pointerup', 20, 0));
+    expect(get(dragging)).toBeNull();
+  });
+
+  it('is cleared on pointercancel', () => {
+    win.dispatchEvent(pointer('pointermove', 20, 0));
+    expect(get(dragging)).toBe('a');
+    win.dispatchEvent(pointer('pointercancel', 20, 0));
+    expect(get(dragging)).toBeNull();
   });
 });
 
