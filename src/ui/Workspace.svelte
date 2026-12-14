@@ -287,11 +287,16 @@
       {/if}
     </div>
 
-    <p class="code">
-      <span class="label">code:</span>
-      <!-- prettier-ignore -->
-      <code data-testid="code-line">{#if step.ok}{#each codeTokens(code) as t, i (i)}<span class={t.kind}>{t.text}</span>{/each}{:else}{code}{/if}</code>
-    </p>
+    <!-- The ink bar holds only code: an incomplete step shows its message in
+         plain text, and a solved level shows nothing. -->
+    {#if !disabled}
+      {#if step.ok}
+        <!-- prettier-ignore -->
+        <code class="code" data-testid="code-line">{#each codeTokens(code) as t, i (i)}<span class={t.kind}>{t.text}</span>{/each}</code>
+      {:else}
+        <p class="pending" data-testid="code-line">{code}</p>
+      {/if}
+    {/if}
   </div>
 
   <div class="row actions">
@@ -330,7 +335,11 @@
           ? ` · shape ${formatShape(result.tensor.shape)}`
           : ''}
       </h2>
-      <div class="card panel" data-testid="tensor-panel">
+      <div
+        class="card panel"
+        class:blank={!result.ok}
+        data-testid="tensor-panel"
+      >
         {#if result.ok}
           <TensorView
             tensor={result.tensor}
@@ -403,13 +412,19 @@
     color: var(--ink); /* white on green fails contrast */
     box-shadow: var(--piece-shade);
     font-size: 1.05rem;
-    /* Squishes while pressed, springs back on release. */
-    transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
   .primary:active:not(:disabled) {
     box-shadow: var(--piece-shade-pressed);
-    transform: scale(1.08, 0.86);
-    transition-duration: 0.06s;
+  }
+  /* Squishes while pressed, springs back on release. */
+  @media (prefers-reduced-motion: no-preference) {
+    .primary {
+      transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+    .primary:active:not(:disabled) {
+      transform: scale(1.08, 0.86);
+      transition-duration: 0.06s;
+    }
   }
   .small {
     padding: 1px 8px 4px;
@@ -489,10 +504,11 @@
     gap: 4px;
     padding: 4px 8px;
     border-radius: 16px;
-    background: var(--c-tint);
+    background: var(--c-tint-2); /* stays visible on a --c-tint drop-over */
   }
   .paren {
     padding: 0 2px;
+    color: var(--ink);
     font: 600 22px/1 var(--font-display);
   }
   input {
@@ -503,18 +519,22 @@
     font-size: 0.9rem;
   }
   /* The code bar: ink, with function names and strings picked out. */
-  .code {
+  .code,
+  .pending {
+    display: block;
     margin: 0;
     padding: 12px 16px;
     border-radius: 12px;
+    font: 15px/1.5 var(--font-mono);
+  }
+  .code {
     background: var(--ink);
     color: var(--page);
-    font: 15px var(--font-mono);
   }
-  .code .label {
-    margin-right: 0.5rem;
-    color: var(--page);
-    opacity: 0.6;
+  .pending {
+    background: var(--c-tint);
+    color: var(--muted);
+    font-family: var(--font-body);
   }
   .fn {
     color: var(--code-fn);
@@ -536,6 +556,10 @@
   .panel {
     display: inline-block;
     padding: 12px 14px;
+  }
+  .panel.blank {
+    border-style: dashed;
+    background: transparent;
   }
   .empty {
     width: 120px;

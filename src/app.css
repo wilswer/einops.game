@@ -14,15 +14,19 @@
   --rearrange: #4e60fa;
   --rearrange-dark: #3342c8;
   --rearrange-tint: #e3e7ff;
+  --rearrange-tint-2: #c9d0ff;
   --reduce: #ff8b42;
   --reduce-dark: #d9661e;
   --reduce-tint: #ffe3cf;
+  --reduce-tint-2: #ffc8a1;
   --repeat: #1fb57a;
   --repeat-dark: #138a5a;
   --repeat-tint: #d3f3e4;
+  --repeat-tint-2: #97e2bf;
   --mixed: #7c4dff;
   --mixed-dark: #5a2fd6;
   --mixed-tint: #ece4ff;
+  --mixed-tint-2: #dbccff;
 
   /* Pieces (pressed or grabbed) are shaded inside, never outside; the band
      shrinks on press. Light pieces use the soft shade. Containers are flat. */
@@ -46,29 +50,34 @@
 }
 
 /* `data-op` picks a family: --c fills, --c-on is the text on the fill (white
-   on blue and violet, ink on orange and green), --c-tint is the light tint. */
+   on blue and violet, ink on orange and green), --c-tint is the light tint,
+   --c-tint-2 the deeper one (groups, so they show on a --c-tint drop-over). */
 [data-op='rearrange'] {
   --c: var(--rearrange);
   --c-dark: var(--rearrange-dark);
   --c-tint: var(--rearrange-tint);
+  --c-tint-2: var(--rearrange-tint-2);
   --c-on: #fff;
 }
 [data-op='reduce'] {
   --c: var(--reduce);
   --c-dark: var(--reduce-dark);
   --c-tint: var(--reduce-tint);
+  --c-tint-2: var(--reduce-tint-2);
   --c-on: var(--ink);
 }
 [data-op='repeat'] {
   --c: var(--repeat);
   --c-dark: var(--repeat-dark);
   --c-tint: var(--repeat-tint);
+  --c-tint-2: var(--repeat-tint-2);
   --c-on: var(--ink);
 }
 [data-op='mixed'] {
   --c: var(--mixed);
   --c-dark: var(--mixed-dark);
   --c-tint: var(--mixed-tint);
+  --c-tint-2: var(--mixed-tint-2);
   --c-on: #fff;
 }
 

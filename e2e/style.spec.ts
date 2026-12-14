@@ -113,3 +113,38 @@ test('a dragged chip keeps its color', async ({ page }) => {
   }
   await page.mouse.up();
 });
+
+test('incomplete step shows plain text, not code', async ({ page }) => {
+  await page.goto('/#/level/shapes-01');
+  const line = page.getByTestId('code-line');
+  await expect(line).toBeVisible();
+  expect(await style(line, 'font-family')).not.toMatch(/mono|menlo/i);
+  await expect(
+    page.getByText('code:', { exact: true }).filter({ visible: true }),
+  ).toHaveCount(0);
+});
+
+test('complete step shows the code bar', async ({ page }) => {
+  await page.goto('/#/level/shapes-01');
+  for (const id of ['w', 'h']) {
+    await page.getByTestId(`chip-${id}`).click();
+    await page.getByTestId('output-zone').click();
+  }
+  const line = page.getByTestId('code-line');
+  await expect(line).toHaveText("rearrange(x, 'h w -> w h')");
+  expect(await style(line, 'font-family')).toMatch(/monospace/);
+  expect(await style(line, 'background-color')).toBe('rgb(31, 42, 85)');
+});
+
+test('selection ring is inside the chip', async ({ page }) => {
+  await page.goto('/#/level/shapes-01');
+  const chip = page.getByTestId('chip-h');
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  const shadow = layers(await style(chip, 'box-shadow'));
+  for (const layer of shadow) expect(layer).toContain('inset');
+  expect(shadow.some((l) => l.includes('rgb(255, 200, 61)'))).toBe(true);
+  // A mouse click gives no keyboard focus, so there is no outline ring.
+  expect(await chip.evaluate((el) => el.matches(':focus-visible'))).toBe(false);
+  expect(await style(chip, 'outline-style')).toBe('none');
+});

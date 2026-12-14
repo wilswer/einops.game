@@ -90,13 +90,18 @@
     color: var(--ink);
     font: 600 12px/1.5 var(--font-body);
   }
+  /* The selection ring sits inside the piece; the focus ring stays outside. */
   .chip.selected {
-    outline: 3px solid var(--gold);
-    outline-offset: 2px;
+    box-shadow:
+      inset 0 0 0 3px var(--gold),
+      var(--piece-shade);
     transform: translateY(-2px);
   }
-  .chip:focus-visible {
-    outline-color: var(--ink); /* the focus ring wins over the selection */
+  .chip.new.selected,
+  .chip.unit.selected {
+    box-shadow:
+      inset 0 0 0 3px var(--gold),
+      var(--piece-shade-soft);
   }
   .chip:global([data-dragging]) {
     opacity: 0.35;

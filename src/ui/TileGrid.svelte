@@ -88,7 +88,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font: 700 11px var(--font-body);
+    font: 700 12px var(--font-body);
     font-variant-numeric: tabular-nums;
     color: var(--ink);
   }

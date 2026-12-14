@@ -3,6 +3,7 @@ import { formatShape, formatStars, formatValue } from './format';
 import { originColor } from './colors';
 import { DRAW_CAP, tileIndex, tileLayout, tooBig } from './layout';
 import { chapterColor, codeTokens, contrast } from './theme';
+import appCss from '../app.css?raw';
 
 describe('chapterColor', () => {
   it('is the op when a chapter uses one, else mixed', () => {
@@ -28,6 +29,19 @@ describe('contrast', () => {
     const tints = ['#e3e7ff', '#c9d0ff', '#ffe3cf', '#d3f3e4', '#ece4ff'];
     for (const fill of ['#ff8b42', '#1fb57a', '#ffc83d', ...tints]) {
       expect(contrast(INK, fill)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it('group parentheses pass AA on each --<family>-tint-2', () => {
+    // Read the tokens from the stylesheet itself, so the check can't drift.
+    const token = (name: string) =>
+      appCss.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})\\b`, 'i'))?.[1];
+    expect(token('rearrange-tint-2')).toBe('#c9d0ff');
+    const paren = token('ink'); // the group's parentheses are ink
+    expect(paren).toBe('#1f2a55');
+    for (const family of ['rearrange', 'reduce', 'repeat', 'mixed']) {
+      const tint2 = token(`${family}-tint-2`);
+      expect(tint2, family).toBeDefined();
+      expect(contrast(paren!, tint2!), family).toBeGreaterThanOrEqual(4.5);
     }
   });
 });
