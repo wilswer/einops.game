@@ -30,7 +30,8 @@ pixel pictures.
 
 ## Development
 
-Requires Node.js and [uv](https://docs.astral.sh/uv/).
+Requires Node.js 22 (22.12 or later), 24, or 26 and up, the versions that Vite 8
+and Vitest 5 support (CI uses 22), and [uv](https://docs.astral.sh/uv/).
 
 ```sh
 npm install
@@ -51,8 +52,8 @@ uv run --project tools python tools/make_fixtures.py
 uv run --project tools pytest tools/tests -q
 ```
 
-- `check_levels.py` checks every level against real einops and writes
-  `fixtures/level-targets.json`.
+- `check_levels.py` checks every level against real einops and, when no level
+  has a problem, writes `fixtures/level-targets.json`.
 - `make_fixtures.py` regenerates `fixtures/einops-golden.json`, the golden cases
   that the TypeScript engine is tested against.
 - `tools/make_letters.py` regenerates the letter bitmaps used by the image
@@ -71,19 +72,20 @@ Format Python with `uvx ruff format tools`.
 2. List the id under its chapter in
    `src/content/courses/einops-basics/course.json`. The order there is the play
    order.
-3. Set `mode` to `learn` for the first level of a chapter and `puzzle` for the
-   rest. The first level of a chapter also gets an `intro` that explains the new
-   idea.
+3. Set `mode` to `learn` for every level in chapter 0 and for the first level of
+   every other chapter, and `puzzle` for the rest. The first level of a chapter
+   also gets an `intro` that explains the new idea.
 4. Run `uv run --project tools python tools/check_levels.py`. It runs the
-   solution through real einops, rewrites `fixtures/level-targets.json`, and
-   flags a par that is not minimal (for levels with par 2 or more, it searches
-   for a one-step solution).
+   solution through real einops and flags a par that is not minimal (for levels
+   with par 2 or more, it searches for a one-step solution). Only when no level
+   has a problem does it rewrite `fixtures/level-targets.json`.
 5. Run `npm test`. The parity test in `src/game/levelTargets.test.ts` checks
    that the TypeScript engine produces the same target as real einops for every
    level, so commit the updated `fixtures/level-targets.json` with the level.
 
-Tile levels keep every tensor at 200 elements or fewer and rank 4 or lower;
-pixel levels allow up to 4096 elements.
+Every tensor in a level (the start, the target and the result of each step of
+the solution) has rank 4 or lower, on tile and pixel levels alike. Tile levels
+keep each one at 200 elements or fewer; pixel levels allow up to 4096.
 
 ## Deploy
 
