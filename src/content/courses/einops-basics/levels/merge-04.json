@@ -1,0 +1,12 @@
+{
+  "id": "merge-04",
+  "title": "Order inside the group",
+  "mode": "puzzle",
+  "start": { "shape": [2, 3], "axes": ["h", "w"] },
+  "solution": [{ "op": "rearrange", "pattern": "h w -> (w h)" }],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "As in \"Flatten\", the target is a single axis of size 6, but the numbers come in a different order.",
+    "The target reads 0, 3, 1, 4, 2, 5: down each column of the start, then on to the next. Which axis changes fastest, and where does that put it in the group?"
+  ]
+}

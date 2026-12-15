@@ -1,0 +1,12 @@
+{
+  "id": "order-03",
+  "title": "Channels last",
+  "mode": "puzzle",
+  "start": { "shape": [2, 2, 3, 2], "axes": ["b", "c", "h", "w"] },
+  "solution": [{ "op": "rearrange", "pattern": "b c h w -> b h w c" }],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "c stands for channels, like the red, green and blue layers of a color image. Some libraries want them right after the batch, others at the very end. The other three axes keep their order.",
+    "c and w are both 2, so the target's shape alone can't tell them apart. Look at the values: 0 and 6 sit side by side in a row, and they differ only in their channel."
+  ]
+}

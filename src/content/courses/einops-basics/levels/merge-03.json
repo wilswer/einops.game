@@ -1,0 +1,12 @@
+{
+  "id": "merge-03",
+  "title": "Stacked",
+  "mode": "puzzle",
+  "start": { "shape": [2, 3, 4], "axes": ["b", "h", "w"] },
+  "solution": [{ "op": "rearrange", "pattern": "b h w -> (b h) w" }],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "The target has 6 rows of 4: the two slices stacked into one tall grid.",
+    "The top three rows of the target come from the first slice, the bottom three from the second. Going down, which axis changes slower?"
+  ]
+}

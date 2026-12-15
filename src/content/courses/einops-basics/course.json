@@ -8,11 +8,20 @@
       "title": "Shapes and axes",
       "levels": ["shapes-01", "shapes-02", "shapes-03"]
     },
-    { "id": "order", "title": "Reordering axes", "levels": ["order-01"] },
+    {
+      "id": "order",
+      "title": "Reordering axes",
+      "levels": ["order-01", "order-02", "order-03", "order-04"]
+    },
     {
       "id": "merge",
       "title": "Merging axes",
-      "levels": ["merge-01", "merge-02"]
+      "levels": ["merge-01", "merge-02", "merge-03", "merge-04", "merge-05"]
+    },
+    {
+      "id": "split",
+      "title": "Splitting axes",
+      "levels": ["split-01", "split-02", "split-03", "split-04"]
     }
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "id": "split-03",
+  "title": "Split and swap",
+  "mode": "puzzle",
+  "start": { "shape": [12], "axes": ["i"] },
+  "solution": [
+    { "op": "rearrange", "pattern": "(a b) -> b a", "sizes": { "a": 3 } }
+  ],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "The target has 4 rows of 3, and its first row is 0, 4, 8: along a row, the numbers step by 4.",
+    "Picture it in two moves: fold the 12 numbers into 3 rows of 4, then turn that sideways. One call can do both."
+  ]
+}

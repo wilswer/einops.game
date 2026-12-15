@@ -1,0 +1,12 @@
+{
+  "id": "order-02",
+  "title": "Batch to the middle",
+  "mode": "puzzle",
+  "start": { "shape": [2, 3, 4], "axes": ["b", "h", "w"] },
+  "solution": [{ "op": "rearrange", "pattern": "b h w -> h b w" }],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "Compare the shapes: (2, 3, 4) before, (3, 2, 4) after. The rows are still 4 long, so w stays last.",
+    "The target's first slice holds the top row of each start slice: 0 to 3, then 12 to 15. Which axis counts the slices now?"
+  ]
+}

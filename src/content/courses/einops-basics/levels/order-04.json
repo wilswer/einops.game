@@ -1,0 +1,12 @@
+{
+  "id": "order-04",
+  "title": "A batch of one",
+  "mode": "puzzle",
+  "start": { "shape": [2, 3], "axes": ["h", "w"] },
+  "solution": [{ "op": "rearrange", "pattern": "h w -> 1 h w" }],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "The target has shape (1, 2, 3): the same numbers in the same order, with an extra axis of size 1 in front. Models often want a batch axis like this, even for a single image.",
+    "An axis of size 1 isn't in the input, so you add it: the \"Add an axis of size 1\" button puts one at the end of the output. Press it first, or drag the 1 to the front."
+  ]
+}

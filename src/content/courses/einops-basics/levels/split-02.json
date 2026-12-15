@@ -1,0 +1,15 @@
+{
+  "id": "split-02",
+  "title": "Let einops do the math",
+  "mode": "puzzle",
+  "start": { "shape": [12], "axes": ["i"] },
+  "solution": [
+    { "op": "rearrange", "pattern": "(a b) -> a b", "sizes": { "b": 4 } }
+  ],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "The target has 3 rows of 4, with the numbers still in order: 0, 1, 2, 3 across the top.",
+    "In a split, the last part changes fastest, so the second part is the row length.",
+    "You don't need both sizes. Give the second part size 4 and leave the first blank: einops works out 12 ÷ 4 = 3 for you."
+  ]
+}

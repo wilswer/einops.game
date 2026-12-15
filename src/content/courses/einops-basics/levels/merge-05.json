@@ -1,0 +1,12 @@
+{
+  "id": "merge-05",
+  "title": "Interleave",
+  "mode": "puzzle",
+  "start": { "shape": [2, 3, 4], "axes": ["b", "h", "w"] },
+  "solution": [{ "op": "rearrange", "pattern": "b h w -> h (w b)" }],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "As in \"Side by side\", the target has 3 rows of 8, but this time the two slices are woven together.",
+    "Each row alternates between the slices: 0, 12, 1, 13, and so on. The slice changes fastest along a row, so where does b go in the group?"
+  ]
+}

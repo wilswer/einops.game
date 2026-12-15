@@ -1,0 +1,14 @@
+{
+  "id": "split-04",
+  "title": "Unflatten images",
+  "mode": "puzzle",
+  "start": { "shape": [2, 12], "axes": ["b", "i"] },
+  "solution": [
+    { "op": "rearrange", "pattern": "b (h w) -> b h w", "sizes": { "h": 3 } }
+  ],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "Each row of the start is a small image, flattened into 12 numbers. The target turns each row back into a grid, one slice per image.",
+    "b stays as it is; only i needs splitting. Count the rows and columns in one slice of the target."
+  ]
+}
