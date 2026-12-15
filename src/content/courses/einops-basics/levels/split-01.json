@@ -4,7 +4,7 @@
   "mode": "learn",
   "start": { "shape": [6], "axes": ["i"] },
   "solution": [
-    { "op": "rearrange", "pattern": "(a b) -> a b", "sizes": { "a": 2 } }
+    { "op": "rearrange", "pattern": "(i1 i2) -> i1 i2", "sizes": { "i1": 2 } }
   ],
   "allowed_ops": ["rearrange"],
   "intro": "Axes can also be split. Splitting is merging in reverse: one axis becomes a group of parts on the input side of the pattern, as in `(a b) -> a b`, and each part is then an axis of its own.\n\nTo split, press the small split button next to an input axis. Each part gets a name and a size; the names start as `i1` and `i2`, and you can change them. The sizes must multiply to the axis size: an axis of size 6 can split into 2 × 3 or 3 × 2. You can leave one size blank, and einops works it out from the others. The parts then show up as chips that you place like any other axis, and the code passes the sizes you gave, such as `i1=2`.\n\nAs in a merged group, the first part changes slowest: six numbers split into 2 × 3 make 2 rows of 3.",

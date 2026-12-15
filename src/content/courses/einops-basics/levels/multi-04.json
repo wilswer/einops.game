@@ -15,7 +15,7 @@
   "solution": [
     { "op": "reduce", "pattern": "b h w -> b h", "reduction": "mean" },
     { "op": "reduce", "pattern": "b h -> b", "reduction": "max" },
-    { "op": "repeat", "pattern": "b -> b h", "sizes": { "h": 3 } }
+    { "op": "repeat", "pattern": "b -> b r", "sizes": { "r": 3 } }
   ],
   "allowed_ops": ["rearrange", "reduce", "repeat"],
   "hints": [

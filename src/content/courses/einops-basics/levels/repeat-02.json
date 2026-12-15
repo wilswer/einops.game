@@ -9,6 +9,6 @@
   "allowed_ops": ["repeat"],
   "hints": [
     "A color image has a last axis of 3 channels: red, green and blue. A gray pixel has the same value in all three.",
-    "The target has shape (2, 3, 3). In each slice, every row repeats one number of the start 3 times."
+    "The target has shape (2, 3, 3): one slice for each row of the start. Each row of a slice repeats one number of the start 3 times."
   ]
 }

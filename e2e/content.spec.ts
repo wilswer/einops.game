@@ -140,7 +140,7 @@ test('a multi-step answer chains its steps', async ({ page }) => {
     [
       'Answer:',
       "x = reduce(x, 'h w -> h', 'mean')",
-      "x = repeat(x, 'h -> h w', w=4)",
+      "x = repeat(x, 'h -> h r', r=4)",
     ].join('\n'),
   );
 });
