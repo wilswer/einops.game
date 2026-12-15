@@ -1,4 +1,10 @@
-import { parsePattern, type Op, type Reduction, type Step } from '../engine';
+import {
+  parsePattern,
+  type Group,
+  type Op,
+  type Reduction,
+  type Step,
+} from '../engine';
 import { uniqueName } from './axisNames';
 import {
   addNewAxis,
@@ -227,8 +233,8 @@ export interface CallShape {
   newAxes: string[]; // right names missing on the left
 }
 
-const namesOf = (groups: { kind: string; name?: string }[][]): string[][] =>
-  groups.map((g) => g.flatMap((t) => (t.kind === 'named' ? [t.name!] : [])));
+const namesOf = (groups: Group[]): string[][] =>
+  groups.map((g) => g.flatMap((t) => (t.kind === 'named' ? [t.name] : [])));
 
 export function describeCall(step: Step): CallShape {
   const { left, right } = parsePattern(step.pattern);

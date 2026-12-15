@@ -104,11 +104,25 @@ describe('randomCall', () => {
   });
 
   it('keeps output rank from 1 to 4', () => {
-    for (const step of steps({ op: 'rearrange', splits: 2, reorder: true })) {
+    const found = steps({
+      op: 'rearrange',
+      splits: 2,
+      merges: 1,
+      reorder: true,
+    });
+    expect(found.length).toBeGreaterThan(0);
+    for (const step of found) {
       const rank = parsePattern(step.pattern).right.length;
       expect(rank).toBeGreaterThanOrEqual(1);
       expect(rank).toBeLessThanOrEqual(4);
     }
+  });
+
+  it('returns null when the output rank would exceed 4', () => {
+    // Two splits make five elementary axes and nothing merges them.
+    expect(built({ op: 'rearrange', splits: 2 }).every((s) => s === null)).toBe(
+      true,
+    );
   });
 
   it('never undoes its own split', () => {
