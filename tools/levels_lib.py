@@ -51,15 +51,6 @@ def apply_step(x: np.ndarray, step: dict) -> np.ndarray:
     return np.asarray(y, dtype=np.float64)
 
 
-def apply_steps(x: np.ndarray, steps: list[dict]) -> list[np.ndarray]:
-    """Every intermediate result, one per step."""
-    out = []
-    for step in steps:
-        x = apply_step(x, step)
-        out.append(x)
-    return out
-
-
 def _load(path: Path):
     return json.loads(path.read_text())
 
@@ -114,7 +105,7 @@ def _check_level(level_id, level, renderer, assets_dir, is_first, problems, warn
         if result.found:
             p(f"{level_id}: par is {par} but a 1-step solution exists: {result.found}")
         elif not result.exhausted:
-            warnings.append(f"{level_id}: shorter-solution search hit its cap")
+            warnings.append(f"{level_id}: shorter-solution search is incomplete")
     return {"shape": list(x.shape), "values": x.reshape(-1).tolist()}
 
 
@@ -142,9 +133,7 @@ def check_course(
     for chapter in course.get("chapters", []):
         ids = chapter.get("levels", [])
         if not ids:
-            problems.append(
-                f"chapter {chapter.get('id')}: chapter {chapter.get('id')} has no levels"
-            )
+            problems.append(f"chapter {chapter.get('id')} has no levels")
         else:
             firsts.add(ids[0])
         listed.extend(ids)

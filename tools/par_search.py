@@ -12,7 +12,7 @@ REDUCTIONS = ("mean", "sum", "max", "min")
 @dataclass
 class SearchResult:
     found: str | None  # e.g. "rearrange(x, 'b h w -> h (b w)')"
-    exhausted: bool  # False when max_candidates was hit
+    exhausted: bool  # False when max_candidates was hit or the target grew
 
 
 class _CapReached(Exception):
@@ -51,6 +51,10 @@ def _group(axes: list[tuple[str, int]], target_shape) -> str | None:
 def find_one_step(
     x: np.ndarray, target: np.ndarray, max_candidates: int = 20_000
 ) -> SearchResult:
+    if target.size > x.size:
+        # Neither rearrange nor reduce can grow a tensor, and repeat isn't
+        # searched: the search can't rule out a one-step solution.
+        return SearchResult(None, False)
     count = 0
 
     def try_call(pattern: str, reduction: str | None) -> str | None:

@@ -42,3 +42,12 @@ def test_cap_reports_not_exhausted():
     result = find_one_step(x, target, max_candidates=1)
     assert result.found is None
     assert result.exhausted is False
+
+
+def test_growing_target_reports_not_exhausted():
+    # The search tries no repeat calls, so it can't rule out a larger target.
+    x = _arange(2, 3)
+    target = einops.repeat(x, "h w -> h w c", c=2)
+    result = find_one_step(x, target)
+    assert result.found is None
+    assert result.exhausted is False

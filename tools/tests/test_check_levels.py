@@ -62,6 +62,11 @@ def test_unlisted_level_file_fails(tmp_path):
     assert mentions(problems, "a-02")
 
 
+def test_empty_chapter_is_named_once(tmp_path):
+    problems, _ = run(tmp_path, [], listed=[])
+    assert problems == ["chapter ch has no levels"]
+
+
 def test_solution_op_not_allowed_fails(tmp_path):
     bad = {**GOOD, "allowed_ops": ["reduce"]}
     problems, _ = run(tmp_path, [bad])
