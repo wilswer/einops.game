@@ -363,9 +363,16 @@
       {verdict}
     </p>
   </div>
-{:else if !disabled && step.ok && !result.ok}
+{:else if !disabled}
+  <!-- A puzzle hides the result where it would be, but says so; an error
+       still shows. -->
   <div class="result">
-    <p class="match" data-testid="match-indicator">{result.message}</p>
+    <p class="note" data-testid="puzzle-note">
+      Puzzle: your result shows when you commit.
+    </p>
+    {#if step.ok && !result.ok}
+      <p class="match" data-testid="match-indicator">{result.message}</p>
+    {/if}
   </div>
 {/if}
 
@@ -580,6 +587,10 @@
   }
   .match {
     font-weight: 600;
+    color: var(--muted);
+  }
+  .note {
+    margin: 0;
     color: var(--muted);
   }
   .match.ok {

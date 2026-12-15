@@ -36,19 +36,48 @@ async function buildMerge02(page: Page) {
   await b.click({ position: { x: box.width * 0.8, y: box.height / 2 } });
 }
 
+/** The live result's heading (the puzzle note also says "your result"). */
+const resultHeading = (page: Page) =>
+  page.getByRole('heading', { name: /^Your result/ });
+
 test('puzzle levels hide the live result', async ({ page }) => {
   await page.goto('/#/level/merge-02');
   await buildMerge02(page);
   await expect(page.getByTestId('code-line')).toContainText(
     "rearrange(x, 'b h w -> h (b w)')",
   );
-  await expect(page.getByText('Your result')).toHaveCount(0);
+  await expect(resultHeading(page)).toHaveCount(0);
   await expect(page.getByTestId('match-indicator')).toHaveCount(0);
   await page.getByTestId('commit-btn').click();
   await expect(page.getByTestId('stars')).toHaveText('★★★');
   await expect(page.getByTestId('solved-banner')).toContainText(
     'Solved in 1 commit (par 1)',
   );
+});
+
+test('puzzle levels say when your result shows', async ({ page }) => {
+  await page.goto('/#/level/order-02');
+  await expect(page.getByTestId('puzzle-note')).toHaveText(
+    'Puzzle: your result shows when you commit.',
+  );
+  // A learning level shows the result itself, so it needs no note.
+  await page.goto('/#/level/order-01');
+  await expect(resultHeading(page)).toBeVisible();
+  await expect(page.getByTestId('puzzle-note')).toHaveCount(0);
+});
+
+test('a puzzle level still shows an error', async ({ page }) => {
+  await page.goto('/#/level/images-05');
+  await page.getByTestId('op-tab-repeat').click();
+  for (const id of ['b', 'h', 'w']) await place(page, id);
+  // 6 × 8 × 8 pixels, times 8 × 8 × 8 copies, is past the element limit.
+  await page.getByTestId('new-axis-size').fill('8');
+  for (let i = 0; i < 3; i++) await page.getByTestId('new-axis-btn').click();
+  await expect(page.getByTestId('match-indicator')).toHaveText(
+    'The result would have 196608 elements, more than the limit of 100000.',
+  );
+  await expect(page.getByTestId('puzzle-note')).toBeVisible();
+  await expect(page.getByTestId('commit-btn')).toBeDisabled();
 });
 
 test('learning levels show the live result', async ({ page }) => {
