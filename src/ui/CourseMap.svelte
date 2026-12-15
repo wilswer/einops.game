@@ -137,4 +137,9 @@
   .level:not(.solved) .stars {
     color: var(--muted);
   }
+  @media (max-width: 600px) {
+    ul {
+      flex-direction: column; /* one full-width block per row, not ragged */
+    }
+  }
 </style>

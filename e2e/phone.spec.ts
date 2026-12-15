@@ -78,6 +78,28 @@ test('the target stays in view while building', async ({ page }) => {
   expect(await tiles(mini)).toEqual(
     await tiles(page.getByTestId('tensor-panel').nth(1)),
   );
+  // It stands apart from the white workspace card it covers, and stays flat.
+  const look = await mini.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { background: style.backgroundColor, shadow: style.boxShadow };
+  });
+  expect(look.background).not.toBe('rgb(255, 255, 255)');
+  expect(look.shadow).toBe('none');
+});
+
+test('the course map lists levels in one full-width column', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const links = page.locator('[data-testid^="level-link-"]');
+  await expect(links).toHaveCount(levels.length);
+  // How much narrower each level block is than its chapter's list, in px.
+  const short = await links.evaluateAll((els) =>
+    els.map(
+      (el) => el.closest('ul')!.clientWidth - el.getBoundingClientRect().width,
+    ),
+  );
+  for (const px of short) expect(px).toBeLessThanOrEqual(1);
 });
 
 test('the target copy takes at most 30% of the screen', async ({ page }) => {
@@ -115,6 +137,10 @@ test('tap to place solves shapes-01', async ({ page }) => {
     const box = await page.getByTestId(id).boundingBox();
     expect(box?.height, id).toBeGreaterThanOrEqual(44);
   }
+  // On a line of their own, the buttons start at the left, under the stars.
+  const stars = await page.getByTestId('stars').boundingBox();
+  const copy = await page.getByTestId('copy-btn').boundingBox();
+  expect(Math.abs(copy!.x - stars!.x)).toBeLessThanOrEqual(1);
 });
 
 test('a level opened from the map starts at its top', async ({ page }) => {
@@ -193,6 +219,8 @@ test('tap targets are at least 44px tall', async ({ page }) => {
     const box = await el.boundingBox();
     expect(box?.height, id!).toBeGreaterThanOrEqual(44);
   }
+  const back = page.getByRole('link', { name: '← Course map' });
+  expect((await back.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 });
 
 test('inputs are big enough that iOS does not zoom in', async ({ page }) => {

@@ -269,6 +269,14 @@
     box-shadow: var(--piece-shade-soft-pressed);
   }
   @media (max-width: 600px) {
+    .back a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px; /* easy to tap */
+    }
+    .buttons {
+      margin-left: 0; /* wrapped below the stars, they start at the left */
+    }
     .next {
       display: inline-flex;
       align-items: center;

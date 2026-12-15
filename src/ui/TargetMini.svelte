@@ -89,7 +89,8 @@
     z-index: 10;
     height: 0;
   }
-  /* Flat, like every container; it hangs from the top edge of the screen. */
+  /* Flat, like every container; it hangs from the top edge of the screen.
+     Tinted, so it stands apart from the white workspace card it covers. */
   .mini {
     box-sizing: border-box;
     padding: 6px 12px 8px;
@@ -97,7 +98,7 @@
     border: 2px solid var(--outline);
     border-top: none;
     border-radius: 0 0 var(--radius) var(--radius);
-    background: #fff;
+    background: var(--rearrange-tint);
   }
   .head {
     margin: 0 0 4px;
