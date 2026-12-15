@@ -1,6 +1,7 @@
 <script lang="ts">
   import { numel, type Tensor } from '../engine/tensor';
   import type { Renderer } from '../game/types';
+  import { rangeCaption } from './format';
   import {
     PIXEL_CELL,
     fitCells,
@@ -73,6 +74,12 @@
         <PixelGrid {tensor} {layout} sliceLabel={labelSlice} {pop} {px} />
       {/if}
     </div>
+    {#if renderer === 'pixels'}
+      <!-- Each view spreads its own range from white to black: say what it is. -->
+      <p class="range" data-testid="pixel-range">
+        {rangeCaption(tensor.values)}
+      </p>
+    {/if}
   {/if}
 </div>
 
@@ -92,6 +99,11 @@
     font: 11px var(--font-mono);
     color: var(--muted);
     white-space: nowrap;
+  }
+  .range {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
   }
   .too-big {
     font: 13px var(--font-mono);

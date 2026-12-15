@@ -98,6 +98,33 @@ test('a pixel level solves images-01', async ({ page }) => {
   await expect(page.getByTestId('stars')).toHaveText('★★★');
 });
 
+test('pixel views say which values white and black stand for', async ({
+  page,
+}) => {
+  const caption = (panel: number) =>
+    page.getByTestId('tensor-panel').nth(panel).getByTestId('pixel-range');
+  await page.goto('/#/level/images-05');
+  await expect(caption(0)).toHaveText('white 0 · black 1');
+  await expect(caption(1)).toHaveText('white 0 · black 0.83');
+  // A sum draws the same picture as the target's mean, but not its range.
+  await page.getByTestId('op-tab-reduce').click();
+  await page.getByTestId('reduction-sum').click();
+  await place(page, 'b', 'bin');
+  await place(page, 'h');
+  await place(page, 'w');
+  await page.getByTestId('commit-btn').click();
+  await expect(page.getByText('After step 1 · shape (8, 8)')).toBeVisible();
+  await expect(caption(0)).toHaveText('white 0 · black 5');
+  await expect(page.getByTestId('solved-banner')).toHaveCount(0);
+
+  // The live result on a learning level has one too.
+  await page.goto('/#/level/images-01');
+  await place(page, 'h');
+  await place(page, 'b');
+  await mergeAfter(page, 'w', 'b');
+  await expect(caption(2)).toHaveText('white 0 · black 1');
+});
+
 test('a two-step level solves multi-01', async ({ page }) => {
   await page.goto('/#/level/multi-01');
   await page.getByTestId('op-tab-reduce').click();

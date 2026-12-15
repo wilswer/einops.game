@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { formatShape, formatStars, formatValue } from './format';
+import {
+  formatShape,
+  formatStars,
+  formatValue,
+  rangeCaption,
+  valueRange,
+} from './format';
 import { originColor } from './colors';
 import {
   DRAW_CAP,
@@ -110,6 +116,25 @@ describe('formatValue', () => {
   });
   it('normalizes a rounded negative zero', () => {
     expect(formatValue(-0.001)).toBe('0');
+  });
+});
+
+describe('valueRange', () => {
+  it('is the smallest and the largest value', () => {
+    expect(valueRange([3, -1, 2.5, 7])).toEqual({ lo: -1, hi: 7 });
+    expect(valueRange([4])).toEqual({ lo: 4, hi: 4 });
+  });
+});
+
+describe('rangeCaption', () => {
+  it('says which values white and black stand for', () => {
+    expect(rangeCaption([0, 1, 0, 1])).toBe('white 0 · black 1');
+    // The mean and the sum of six letters draw alike; their captions differ.
+    expect(rangeCaption([0, 5 / 6, 0.5])).toBe('white 0 · black 0.83');
+    expect(rangeCaption([0, 5, 3])).toBe('white 0 · black 5');
+  });
+  it('names the one value of a flat tensor, drawn gray', () => {
+    expect(rangeCaption([2, 2, 2])).toBe('gray 2');
   });
 });
 

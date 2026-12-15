@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Tensor } from '../engine/tensor';
+  import { valueRange } from './format';
   import { PIXEL_CELL, tileIndex, type TileLayout } from './layout';
 
   let {
@@ -20,12 +21,7 @@
 
   // Grayscale across the whole tensor: min is white, max is black.
   const gray = $derived.by(() => {
-    let lo = Infinity;
-    let hi = -Infinity;
-    for (const v of tensor.values) {
-      if (v < lo) lo = v;
-      if (v > hi) hi = v;
-    }
+    const { lo, hi } = valueRange(tensor.values);
     return (v: number): string => {
       if (hi === lo) return '#ddd';
       const level = Math.round(255 * (1 - (v - lo) / (hi - lo)));
