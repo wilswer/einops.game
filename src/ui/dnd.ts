@@ -184,7 +184,10 @@ export const draggable: Action<HTMLElement, string> = (node, initial) => {
       selected.set(null);
       dragging.set(id);
     }
-    e.preventDefault(); // no text selection while dragging
+    // TEMPORARY experiment (?nopd): skip this preventDefault.
+    if (typeof location === 'undefined' || !location.search.includes('nopd')) {
+      e.preventDefault(); // no text selection while dragging
+    }
     ghost.style.translate = `${e.clientX - offset.x}px ${e.clientY - offset.y}px`;
     hover(targetAt(e.clientX, e.clientY)?.[0] ?? null);
   }
