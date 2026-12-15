@@ -30,6 +30,13 @@
   let columnWidth = $state(0); // pixel views grow to fill the column
   let targetPanel = $state<HTMLElement>();
 
+  // A level opens at its top, where the intro is. The hash route matches no
+  // element, so the browser would keep the last page's scroll position.
+  $effect(() => {
+    void id;
+    window.scrollTo(0, 0);
+  });
+
   function onCommit(builder: BuilderState) {
     if (!ref || !session) return;
     session = commit(session, builder);

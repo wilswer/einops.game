@@ -67,6 +67,27 @@ test('next goes to the following level', async ({ page }) => {
   await expect(page).toHaveURL(/#\/level\/shapes-02$/);
 });
 
+test('a level opened from the map starts at its top', async ({ page }) => {
+  await page.goto('/');
+  // Low on the map: the click scrolls the map down to the link.
+  await page.getByTestId('level-link-repeat-01').click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Copy into columns' }),
+  ).toBeInViewport();
+});
+
+test('next level starts at its top, intro in view', async ({ page }) => {
+  await page.goto('/#/level/shapes-03');
+  await place(page, 'w');
+  await place(page, 'h');
+  await page.getByTestId('commit-btn').click();
+  await page.getByTestId('next-btn').click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Swap the last two' }),
+  ).toBeInViewport();
+  await expect(page.getByTestId('intro-panel')).toBeInViewport();
+});
+
 test('unknown level', async ({ page }) => {
   await page.goto('/#/level/nope');
   await expect(page.getByText('Level not found')).toBeVisible();

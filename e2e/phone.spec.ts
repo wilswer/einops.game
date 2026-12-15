@@ -117,6 +117,29 @@ test('tap to place solves shapes-01', async ({ page }) => {
   }
 });
 
+test('a level opened from the map starts at its top', async ({ page }) => {
+  await page.goto('/');
+  // Low on the map: the tap scrolls the map down to the link.
+  await page.getByTestId('level-link-repeat-01').tap();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Copy into columns' }),
+  ).toBeInViewport();
+});
+
+test('next level starts at its top, intro in view', async ({ page }) => {
+  await page.goto('/#/level/shapes-03');
+  for (const id of ['w', 'h']) {
+    await page.getByTestId(`chip-${id}`).tap();
+    await page.getByTestId('output-zone').tap();
+  }
+  await page.getByTestId('commit-btn').tap();
+  await page.getByTestId('next-btn').tap();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Swap the last two' }),
+  ).toBeInViewport();
+  await expect(page.getByTestId('intro-panel')).toBeInViewport();
+});
+
 test('touch drag places a chip', async ({ page }) => {
   await page.goto('/#/level/shapes-01');
   const chip = page.getByTestId('chip-h');
