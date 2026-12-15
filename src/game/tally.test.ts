@@ -15,11 +15,14 @@ describe('createTally', () => {
     expect(tally.count()).toBe(0);
   });
 
-  it('counts a later solve without the answer', () => {
+  it('never counts a puzzle once its answer was shown', () => {
     const tally = createTally();
     tally.record('p2', true);
     tally.record('p2', false);
-    expect(tally.count()).toBe(1);
+    expect(tally.count()).toBe(0);
+    tally.markShown('p3');
+    tally.record('p3', false);
+    expect(tally.count()).toBe(0);
   });
 
   it('keeps tallies apart', () => {

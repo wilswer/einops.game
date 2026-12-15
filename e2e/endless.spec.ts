@@ -75,6 +75,50 @@ test('show result lasts for this puzzle only', async ({ page }) => {
   await expect(page.getByTestId('show-result-btn')).toBeVisible();
 });
 
+test('New puzzle mid-build gives a fresh builder, answer hidden', async ({
+  page,
+}) => {
+  await page.goto(url);
+  await page.getByTestId('show-answer-btn').click();
+  await page.getByTestId(`chip-${outOrder[0]}`).click();
+  await page.getByTestId('output-zone').click();
+  await expect(page.getByTestId(`out-chip-${outOrder[0]}`)).toBeVisible();
+  await page.getByTestId('new-puzzle-btn').click();
+  await expect(page).not.toHaveURL(new RegExp(`${url}$`));
+  await expect(page.getByTestId('answer')).toHaveCount(0);
+  await expect(page.getByTestId('show-answer-btn')).toBeVisible();
+  await expect(
+    page.getByTestId('output-zone').locator('[data-testid^="out-chip-"]'),
+  ).toHaveCount(0);
+});
+
+test('a click on the current difficulty keeps the build', async ({ page }) => {
+  await page.goto(url);
+  await page.getByTestId(`chip-${outOrder[0]}`).click();
+  await page.getByTestId('output-zone').click();
+  await expect(page.getByTestId(`out-chip-${outOrder[0]}`)).toBeVisible();
+  await page.getByTestId('difficulty-easy').click();
+  await expect(page).toHaveURL(new RegExp(`${url}$`));
+  await expect(page.getByTestId(`out-chip-${outOrder[0]}`)).toBeVisible();
+});
+
+test('Back from the bare route lands on the map', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('endless-link').click();
+  await expect(page).toHaveURL(/#\/endless\/easy\/[0-9a-z]{6}$/);
+  await page.goBack();
+  await expect(page.getByTestId('endless-link')).toBeVisible();
+});
+
+test('the route remembers the last difficulty', async ({ page }) => {
+  await page.goto(url);
+  await page.getByTestId('difficulty-hard').click();
+  await expect(page).toHaveURL(/#\/endless\/hard\/[0-9a-z]{6}$/);
+  await page.getByRole('link', { name: '← Course map' }).click();
+  await page.getByTestId('endless-link').click();
+  await expect(page).toHaveURL(/#\/endless\/hard\/[0-9a-z]{6}$/);
+});
+
 test("show answer shows the solution, and the puzzle doesn't count", async ({
   page,
 }) => {
@@ -83,6 +127,24 @@ test("show answer shows the solution, and the puzzle doesn't count", async ({
   await expect(page.getByTestId('answer')).toHaveText(
     `Answer: rearrange(x, '${reorder.solution[0].pattern}')`,
   );
+  await solveReorder(page);
+  await expect(page.getByTestId('solved-banner')).toBeVisible();
+  await expect(page.getByTestId('endless-header')).toContainText('0 solved');
+});
+
+test('a puzzle whose answer was shown never counts, even after Back', async ({
+  page,
+}) => {
+  await page.goto(url);
+  const target = page.getByTestId('tensor-panel').nth(1);
+  const saved = (await target.textContent()) ?? '';
+  await page.getByTestId('show-answer-btn').click();
+  await page.getByTestId('new-puzzle-btn').click();
+  await expect(page).not.toHaveURL(new RegExp(`${url}$`));
+  await page.getByTestId('show-answer-btn').waitFor();
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${url}$`));
+  await expect(page.getByTestId('tensor-panel').nth(1)).toHaveText(saved);
   await solveReorder(page);
   await expect(page.getByTestId('solved-banner')).toBeVisible();
   await expect(page.getByTestId('endless-header')).toContainText('0 solved');

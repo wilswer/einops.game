@@ -32,7 +32,8 @@
     if (!puzzle) return undefined;
     try {
       return generatePuzzle(puzzle.difficulty, puzzle.seed);
-    } catch {
+    } catch (error) {
+      console.error(error);
       return undefined; // a seed or difficulty the generator refuses
     }
   });
@@ -68,6 +69,11 @@
   function onReset() {
     if (session) session = reset(session);
   }
+  function showAnswer() {
+    if (!level) return;
+    answerShown = true;
+    tally.markShown(level.file.id);
+  }
   function newPuzzle(difficulty: Difficulty) {
     location.hash = endlessHash(difficulty, randomSeed());
   }
@@ -92,7 +98,7 @@
           type="button"
           data-testid="difficulty-{d}"
           aria-pressed={d === difficulty}
-          onclick={() => newPuzzle(d)}
+          onclick={() => d !== difficulty && newPuzzle(d)}
         >
           {label(d)}
         </button>
@@ -122,7 +128,7 @@
         <button
           type="button"
           data-testid="show-answer-btn"
-          onclick={() => (answerShown = true)}
+          onclick={showAnswer}
         >
           Show answer
         </button>
