@@ -8,6 +8,10 @@
 type Entry = string;
 
 export function startDebugLog(): void {
+  // TEMPORARY experiment (?touchnoop): one empty touch listener, nothing else.
+  if (location.search.includes('touchnoop')) {
+    window.addEventListener('touchstart', () => {}, { passive: true });
+  }
   if (!location.search.includes('debug')) return;
   const entries: Entry[] = [];
   const t0 = performance.now();

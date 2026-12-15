@@ -197,7 +197,13 @@ export const draggable: Action<HTMLElement, string> = (node, initial) => {
     // A click, if one follows, comes in this same task; later ones are real.
     dragged = true;
     setTimeout(() => (dragged = false));
-    targetAt(e.clientX, e.clientY)?.[1].onDrop(id, e);
+    const hit = targetAt(e.clientX, e.clientY);
+    // TEMPORARY experiment (?defer): change the page only after the touch ends.
+    if (typeof location !== 'undefined' && location.search.includes('defer')) {
+      setTimeout(() => hit?.[1].onDrop(id, e));
+    } else {
+      hit?.[1].onDrop(id, e);
+    }
   }
 
   function onPointerCancel(e: PointerEvent) {
