@@ -160,6 +160,14 @@ export const draggable: Action<HTMLElement, string> = (node, initial) => {
 
   function onPointerDown(e: PointerEvent) {
     if (!e.isPrimary || e.button !== 0) return;
+    // TEMPORARY experiment (?release): drop the touch's implicit capture.
+    if (
+      typeof location !== 'undefined' &&
+      location.search.includes('release') &&
+      node.hasPointerCapture?.(e.pointerId)
+    ) {
+      node.releasePointerCapture(e.pointerId);
+    }
     dragged = false;
     press = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
     window.addEventListener('pointermove', onPointerMove);
