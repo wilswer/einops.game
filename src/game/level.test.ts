@@ -49,6 +49,36 @@ describe('resolveLevel', () => {
     expect(() => bad('puzzle')).not.toThrow();
   });
 
+  // Origins color the tiles: every start element's origin is its flat index.
+  const fills: [string, LevelFile['start'], string][] = [
+    ['arange', { shape: [2, 3], axes: ['h', 'w'] }, 'h w -> w h'],
+    [
+      'values',
+      { shape: [2, 3], axes: ['h', 'w'], fill: { values: [5, 3, 8, 1, 9, 2] } },
+      'h w -> w h',
+    ],
+    [
+      'image',
+      { shape: [6, 8, 8], axes: ['n', 'h', 'w'], fill: { image: 'letters' } },
+      'n h w -> n w h',
+    ],
+  ];
+  it.each(fills)(
+    'gives a start with %s fill origins 0..n-1',
+    (_, start, pattern) => {
+      const file: LevelFile = {
+        ...found!.level.file,
+        start,
+        solution: [{ op: 'rearrange', pattern }],
+      };
+      const level = resolveLevel(file, 'tiles');
+      const n = level.start.values.length;
+      expect(level.start.origins).toEqual(
+        Array.from({ length: n }, (_, i) => i),
+      );
+    },
+  );
+
   it("prefers the level's renderer", () => {
     const file: LevelFile = { ...found!.level.file, renderer: 'pixels' };
     expect(resolveLevel(file, 'tiles').renderer).toBe('pixels');

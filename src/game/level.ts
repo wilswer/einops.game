@@ -4,7 +4,13 @@ import type { LevelFile, Renderer, ResolvedLevel } from './types';
 
 const IMAGES = { letters: lettersImage } as const;
 
+/** A start tensor: whatever the fill, each element's origin is its flat index. */
 export function makeStart(start: LevelFile['start']): Tensor {
+  const t = startValues(start);
+  return { ...t, origins: t.values.map((_, i) => i) };
+}
+
+function startValues(start: LevelFile['start']): Tensor {
   const fill = start.fill ?? 'arange';
   if (fill === 'arange') return arange(start.shape);
   if ('values' in fill) return fromValues(start.shape, fill.values);
