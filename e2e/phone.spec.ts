@@ -22,6 +22,28 @@ const levels = course.chapters.flatMap((chapter, ci) =>
   })),
 );
 
+interface Entry {
+  difficulty: string;
+  seed: string;
+  solution: { op: string; pattern: string }[];
+}
+const entries: Entry[] = JSON.parse(
+  fs.readFileSync(
+    new URL('../fixtures/endless-verified.json', import.meta.url),
+    'utf8',
+  ),
+);
+// A one-step reorder: solved by placing chips alone.
+const reorder = entries.find(
+  (e) =>
+    e.difficulty === 'easy' &&
+    e.solution.length === 1 &&
+    e.solution[0].op === 'rearrange' &&
+    !e.solution[0].pattern.includes('('),
+);
+if (!reorder) throw new Error('no easy reorder in the fixture');
+const outOrder = reorder.solution[0].pattern.split('->')[1].trim().split(' ');
+
 /** How far the page sticks out past the screen's right edge, in px. */
 const sideways = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -260,4 +282,26 @@ test('inputs are big enough that iOS does not zoom in', async ({ page }) => {
   }
   await page.goto('/#/level/repeat-01');
   expect(await fontSize('new-axis-size')).toBeGreaterThanOrEqual(16);
+});
+
+test('endless practice plays by tapping', async ({ page }) => {
+  await page.goto('/#/endless/easy/' + reorder.seed);
+  for (const id of [
+    'show-result-btn',
+    'show-answer-btn',
+    'new-puzzle-btn',
+    'difficulty-easy',
+    'difficulty-medium',
+    'difficulty-hard',
+  ]) {
+    const box = await page.getByTestId(id).boundingBox();
+    expect(box?.height, id).toBeGreaterThanOrEqual(44);
+  }
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+  for (const name of outOrder) {
+    await page.getByTestId(`chip-${name}`).tap();
+    await page.getByTestId('output-zone').tap();
+  }
+  await page.getByTestId('commit-btn').tap();
+  await expect(page.getByTestId('solved-banner')).toBeVisible();
 });
