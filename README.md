@@ -84,3 +84,18 @@ Format Python with `uvx ruff format tools`.
 
 Tile levels keep every tensor at 200 elements or fewer and rank 4 or lower;
 pixel levels allow up to 4096 elements.
+
+## Deploy
+
+The site deploys to GitHub Pages from `main` with
+`.github/workflows/deploy.yml`. It runs `npm test` and `npm run build`, then
+publishes `dist/`. The build uses relative asset paths (`base: './'`), so the
+same output works at `<user>.github.io/<repo>/` and at a domain root.
+
+1. In the repo's Settings, Pages, set Source to "GitHub Actions". Free Pages
+   needs a public repo.
+2. Push to `main` (or run the workflow by hand from the Actions tab).
+
+For the custom domain later, add `public/CNAME` containing `einops.game`, set
+the DNS records that GitHub documents for apex domains, and turn on "Enforce
+HTTPS" in the Pages settings.
