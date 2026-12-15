@@ -2,6 +2,7 @@
   import { parseRoute } from './router';
   import CourseMap from './ui/CourseMap.svelte';
   import LevelScreen from './ui/LevelScreen.svelte';
+  import EndlessScreen from './ui/EndlessScreen.svelte';
   import About from './ui/About.svelte';
   import NotFound from './ui/NotFound.svelte';
   import Footer from './ui/Footer.svelte';
@@ -23,6 +24,12 @@
       <CourseMap />
     {:else if route.page === 'level'}
       <LevelScreen id={route.id} />
+    {:else if route.page === 'endless'}
+      <!-- Keyed, so a new puzzle (or the redirect off the bare route) remounts
+           the screen and its state starts fresh. -->
+      {#key route.puzzle ? `${route.puzzle.difficulty}/${route.puzzle.seed}` : ''}
+        <EndlessScreen puzzle={route.puzzle} />
+      {/key}
     {:else if route.page === 'about'}
       <About />
     {:else}

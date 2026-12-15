@@ -62,6 +62,15 @@
   </section>
 {/each}
 
+<section class="chapter card" data-op="mixed" data-testid="endless-card">
+  <h2>Endless practice</h2>
+  <p class="lede">
+    Random puzzles that mix everything from the course. Pick easy, medium or
+    hard. No par, no stars.
+  </p>
+  <a href="#/endless" data-testid="endless-link">Start practicing →</a>
+</section>
+
 <style>
   .lede {
     margin: 0 0 1.25rem;
