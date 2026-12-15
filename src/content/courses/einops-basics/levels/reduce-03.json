@@ -1,0 +1,16 @@
+{
+  "id": "reduce-03",
+  "title": "Tallest in each column",
+  "mode": "puzzle",
+  "start": {
+    "shape": [3, 4],
+    "axes": ["h", "w"],
+    "fill": { "values": [3, 10, 2, 7, 11, 1, 6, 4, 5, 8, 12, 9] }
+  },
+  "solution": [{ "op": "reduce", "pattern": "h w -> w", "reduction": "max" }],
+  "allowed_ops": ["reduce"],
+  "hints": [
+    "The target has 4 numbers, one per column of the start.",
+    "Compare each target number with its column. The first column holds 3, 11 and 5, and the target starts with 11: is that a sum, an average, or one of the numbers itself?"
+  ]
+}

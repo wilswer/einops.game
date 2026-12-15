@@ -1,0 +1,19 @@
+{
+  "id": "repeat-05",
+  "title": "Zoom in",
+  "mode": "puzzle",
+  "start": { "shape": [2, 2], "axes": ["h", "w"] },
+  "solution": [
+    {
+      "op": "repeat",
+      "pattern": "h w -> (h r1) (w r2)",
+      "sizes": { "r1": 2, "r2": 2 }
+    }
+  ],
+  "allowed_ops": ["repeat"],
+  "hints": [
+    "Each number of the start becomes a 2 × 2 block of the target: zooming in on an image makes every pixel bigger.",
+    "You need two new axes of size 2, one for the rows and one for the columns. The second one is named r2.",
+    "Stretch the rows as in \"Stretch\", then do the same down the columns."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "repeat-01",
+  "title": "Copy into columns",
+  "mode": "learn",
+  "start": { "shape": [3], "axes": ["i"] },
+  "solution": [{ "op": "repeat", "pattern": "i -> i r", "sizes": { "r": 2 } }],
+  "allowed_ops": ["repeat"],
+  "intro": "Repeating is the opposite of reducing: it adds an axis that the input doesn't have and copies the tensor along it. `repeat(x, 'h w -> c h w', c=3)` stacks 3 copies of an image, and the size of the new axis is given at the end of the call.\n\nTo add one, type a size from 1 to 8 next to \"New axis of size\" and press \"Add new axis\". The new axis shows up at the end of the output as a chip named `r`, and you move it like any other chip; a second new axis is named `r2`. Every input axis still goes in the output.\n\nThe copies are exact: walk along the new axis and the number stays the same. Where you put the new axis decides how the copies are laid out.",
+  "hints": [
+    "The target has shape (3, 2): every number of the start appears twice, side by side in its own row.",
+    "Add a new axis of size 2. It changes fastest along each row, so where does it go in the output?"
+  ]
+}

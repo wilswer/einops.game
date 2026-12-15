@@ -1,0 +1,15 @@
+{
+  "id": "repeat-03",
+  "title": "Tile it",
+  "mode": "puzzle",
+  "start": { "shape": [2, 3], "axes": ["h", "w"] },
+  "solution": [
+    { "op": "repeat", "pattern": "h w -> (r h) w", "sizes": { "r": 2 } }
+  ],
+  "allowed_ops": ["repeat"],
+  "hints": [
+    "The target has 4 rows of 3: the whole start, and then the whole start again below it.",
+    "The rows form a group of the new axis and h. Reading down, which of the two changes slowest?",
+    "A new axis merges like any other chip: drop h onto it, or drop it onto h."
+  ]
+}

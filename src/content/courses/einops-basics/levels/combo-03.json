@@ -1,0 +1,19 @@
+{
+  "id": "combo-03",
+  "title": "Depth to space",
+  "mode": "puzzle",
+  "start": { "shape": [4, 2, 2], "axes": ["c", "h", "w"] },
+  "solution": [
+    {
+      "op": "rearrange",
+      "pattern": "(h2 w2) h w -> (h h2) (w w2)",
+      "sizes": { "h2": 2, "w2": 2 }
+    }
+  ],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "This undoes \"Space to depth\": the four 2 × 2 images interleave into one 4 × 4 image.",
+    "Each 2 × 2 block of the target takes one number from each image: the top-left block has 0 and 4 above 8 and 12.",
+    "Split c into two parts of 2: one picks the row inside a block, the other the column. Each part then joins h or w in a group."
+  ]
+}

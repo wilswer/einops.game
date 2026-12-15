@@ -22,6 +22,33 @@
       "id": "split",
       "title": "Splitting axes",
       "levels": ["split-01", "split-02", "split-03", "split-04"]
+    },
+    {
+      "id": "reduce",
+      "title": "Reducing",
+      "levels": [
+        "reduce-01",
+        "reduce-02",
+        "reduce-03",
+        "reduce-04",
+        "reduce-05"
+      ]
+    },
+    {
+      "id": "repeat",
+      "title": "Repeating",
+      "levels": [
+        "repeat-01",
+        "repeat-02",
+        "repeat-03",
+        "repeat-04",
+        "repeat-05"
+      ]
+    },
+    {
+      "id": "combo",
+      "title": "All in one call",
+      "levels": ["combo-01", "combo-02", "combo-03", "combo-04", "combo-05"]
     }
   ]
 }

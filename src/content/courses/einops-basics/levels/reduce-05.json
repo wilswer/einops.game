@@ -1,0 +1,26 @@
+{
+  "id": "reduce-05",
+  "title": "Max pooling",
+  "mode": "puzzle",
+  "start": {
+    "shape": [4, 4],
+    "axes": ["h", "w"],
+    "fill": {
+      "values": [2, 9, 13, 4, 7, 5, 1, 14, 12, 3, 6, 15, 11, 8, 16, 10]
+    }
+  },
+  "solution": [
+    {
+      "op": "reduce",
+      "pattern": "(h h2) (w w2) -> h w",
+      "reduction": "max",
+      "sizes": { "h2": 2, "w2": 2 }
+    }
+  ],
+  "allowed_ops": ["reduce"],
+  "hints": [
+    "Max pooling shrinks an image by keeping the largest number of each 2 × 2 block. The target is (2, 2), one number per block: 9 is the largest of the top-left block's 2, 9, 7 and 5.",
+    "Split h and w into two parts of 2 each. The first part of a split changes slowest, so it says which block a number is in.",
+    "Keep the block parts in the output, and reduce away the parts that say where a number sits inside its block."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "repeat-02",
+  "title": "Gray to RGB",
+  "mode": "puzzle",
+  "start": { "shape": [2, 3], "axes": ["h", "w"] },
+  "solution": [
+    { "op": "repeat", "pattern": "h w -> h w c", "sizes": { "c": 3 } }
+  ],
+  "allowed_ops": ["repeat"],
+  "hints": [
+    "A color image has a last axis of 3 channels: red, green and blue. A gray pixel has the same value in all three.",
+    "The target has shape (2, 3, 3). In each slice, every row repeats one number of the start 3 times."
+  ]
+}

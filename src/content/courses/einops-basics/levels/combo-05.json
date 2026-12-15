@@ -1,0 +1,19 @@
+{
+  "id": "combo-05",
+  "title": "Shuffle the blocks",
+  "mode": "puzzle",
+  "start": { "shape": [6, 4], "axes": ["h", "w"] },
+  "solution": [
+    {
+      "op": "rearrange",
+      "pattern": "(h1 h2) (w1 w2) -> (w1 h1) (h2 w2)",
+      "sizes": { "h1": 2, "w1": 2 }
+    }
+  ],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "Cut the start into four blocks of 3 rows × 2 columns. Each target row is one block, read row by row.",
+    "The blocks come in the order top-left, bottom-left, top-right, bottom-right: down the left side first, then the right.",
+    "Split h into 2 × 3 and w into 2 × 2. Of the two parts that pick a block, which one changes slowest down the target?"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "combo-02",
+  "title": "Space to depth",
+  "mode": "puzzle",
+  "start": { "shape": [4, 4], "axes": ["h", "w"] },
+  "solution": [
+    {
+      "op": "rearrange",
+      "pattern": "(h h2) (w w2) -> (h2 w2) h w",
+      "sizes": { "h2": 2, "w2": 2 }
+    }
+  ],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "The target holds four 2 × 2 images. The first one, 0, 2, 8 and 10, takes the top-left number of every 2 × 2 block of the start.",
+    "Split h and w into two parts of 2. The first part of each says which block a number is in, and the second where it sits inside the block.",
+    "Which parts merge into the target's first axis, and which stay as its rows and columns?"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "reduce-04",
+  "title": "Smallest per image",
+  "mode": "puzzle",
+  "start": {
+    "shape": [2, 3, 4],
+    "axes": ["b", "h", "w"],
+    "fill": {
+      "values": [
+        14, 9, 17, 12, 10, 19, 6, 15, 21, 11, 16, 13, 8, 22, 5, 20, 18, 1, 23,
+        7, 24, 4, 3, 2
+      ]
+    }
+  },
+  "solution": [{ "op": "reduce", "pattern": "b h w -> b", "reduction": "min" }],
+  "allowed_ops": ["reduce"],
+  "hints": [
+    "The target has just 2 numbers, one per image.",
+    "Two axes disappear at once, so both go in the bin: a step's one reduction covers every axis there.",
+    "The target's first number, 6, is in the first image. Is anything in that image smaller?"
+  ]
+}

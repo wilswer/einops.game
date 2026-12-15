@@ -1,0 +1,14 @@
+{
+  "id": "repeat-04",
+  "title": "Stretch",
+  "mode": "puzzle",
+  "start": { "shape": [2, 3], "axes": ["h", "w"] },
+  "solution": [
+    { "op": "repeat", "pattern": "h w -> h (w r)", "sizes": { "r": 2 } }
+  ],
+  "allowed_ops": ["repeat"],
+  "hints": [
+    "The target has 2 rows of 6: every number appears twice, right next to itself.",
+    "As in \"Tile it\", the new axis shares a group, but this time it changes fastest along a row. Which goes last in the group: w or the new axis?"
+  ]
+}

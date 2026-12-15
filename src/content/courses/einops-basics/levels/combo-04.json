@@ -1,0 +1,19 @@
+{
+  "id": "combo-04",
+  "title": "Weave",
+  "mode": "puzzle",
+  "start": { "shape": [2, 3, 4], "axes": ["b", "h", "w"] },
+  "solution": [
+    {
+      "op": "rearrange",
+      "pattern": "b h (w1 w2) -> (b w1) (h w2)",
+      "sizes": { "w1": 2 }
+    }
+  ],
+  "allowed_ops": ["rearrange"],
+  "hints": [
+    "The target has 4 rows of 6. The first row, 0 1 4 5 8 9, is the left half of the first image, read row by row.",
+    "Split w into two parts of 2: the first picks the half, the second the column inside it.",
+    "Each target row is one half of one image. Which two axes pick the row, and which two run along it?"
+  ]
+}

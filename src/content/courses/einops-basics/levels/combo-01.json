@@ -1,0 +1,20 @@
+{
+  "id": "combo-01",
+  "title": "Image grid",
+  "mode": "learn",
+  "start": { "shape": [4, 2, 2], "axes": ["b", "h", "w"] },
+  "solution": [
+    {
+      "op": "rearrange",
+      "pattern": "(b1 b2) h w -> (b1 h) (b2 w)",
+      "sizes": { "b1": 2 }
+    }
+  ],
+  "allowed_ops": ["rearrange"],
+  "intro": "One call can split, reorder and merge all at once. This one unflattens a batch of images and lays them side by side, the work of \"Unflatten images\" and \"Side by side\" in a single step:\n\n`rearrange(x, 'b (h w) -> h (b w)', h=3)`\n\nInside the call, einops first splits each group on the left into its parts, then moves every part to where the right side puts it, and merges the groups on the right last. So plan in parts: split the axes that need it, place each part in the output, and drop parts onto each other to merge them.",
+  "hints": [
+    "The target is a 2 × 2 grid of the four images: the first two side by side on top, the last two below them.",
+    "Split b into two parts of 2: one picks the row of the grid, the other the column.",
+    "Each output axis is a group: the grid row goes with h, and the grid column with w. Which part of each group changes slowest?"
+  ]
+}

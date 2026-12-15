@@ -38,3 +38,36 @@ test('an inferred split size solves split-02', async ({ page }) => {
   await expect(page.getByTestId('solved-banner')).toBeVisible();
   await expect(page.getByTestId('stars')).toHaveText('★★★');
 });
+
+test('a reduce bin solves reduce-01', async ({ page }) => {
+  await page.goto('/#/level/reduce-01');
+  await page.getByTestId('reduction-sum').click();
+  await expect(page.getByTestId('reduction-sum')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await place(page, 'w', 'bin');
+  await expect(page.getByTestId('bin-chip-w')).toBeVisible();
+  await place(page, 'h');
+  await expect(page.getByTestId('code-line')).toHaveText(
+    "reduce(x, 'h w -> h', 'sum')",
+  );
+  await page.getByTestId('commit-btn').click();
+  await expect(page.getByTestId('solved-banner')).toBeVisible();
+  await expect(page.getByTestId('stars')).toHaveText('★★★');
+});
+
+test('a new axis solves repeat-01', async ({ page }) => {
+  await page.goto('/#/level/repeat-01');
+  await page.getByTestId('new-axis-size').fill('2');
+  // The new axis lands at the end of the output: place i first so it leads.
+  await place(page, 'i');
+  await page.getByTestId('new-axis-btn').click();
+  await expect(page.getByTestId('out-chip-r')).toBeVisible();
+  await expect(page.getByTestId('code-line')).toHaveText(
+    "repeat(x, 'i -> i r', r=2)",
+  );
+  await page.getByTestId('commit-btn').click();
+  await expect(page.getByTestId('solved-banner')).toBeVisible();
+  await expect(page.getByTestId('stars')).toHaveText('★★★');
+});

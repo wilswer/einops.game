@@ -1,0 +1,13 @@
+{
+  "id": "reduce-01",
+  "title": "Row sums",
+  "mode": "learn",
+  "start": { "shape": [2, 3], "axes": ["h", "w"] },
+  "solution": [{ "op": "reduce", "pattern": "h w -> h", "reduction": "sum" }],
+  "allowed_ops": ["reduce"],
+  "intro": "So far every step has kept every number. A reduction combines numbers instead: `reduce(x, 'h w -> w', 'sum')` adds up each column. An axis that is on the left of the pattern but missing on the right, here `h`, is reduced away.\n\nTo reduce an axis, drop its chip in the \"Reduce away\" bin instead of the output. Then pick how the numbers along it combine: mean, sum, max or min. A step has one reduction, used for every axis in the bin, and it starts as mean.\n\nThe axes you place in the output stay, in the order you place them. Summing away `h` from a 2 × 3 tensor leaves 3 numbers, one per column, in the same order as the columns.",
+  "hints": [
+    "The target has 2 numbers, one per row of the start: 3 is 0 + 1 + 2, and 12 is 3 + 4 + 5.",
+    "Each row runs along w. Which chip goes in the bin, which one stays in the output, and which reduction adds numbers up?"
+  ]
+}

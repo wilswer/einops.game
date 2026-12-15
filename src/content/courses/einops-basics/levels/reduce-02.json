@@ -1,0 +1,14 @@
+{
+  "id": "reduce-02",
+  "title": "Average over the batch",
+  "mode": "puzzle",
+  "start": { "shape": [2, 3, 4], "axes": ["b", "h", "w"] },
+  "solution": [
+    { "op": "reduce", "pattern": "b h w -> h w", "reduction": "mean" }
+  ],
+  "allowed_ops": ["reduce"],
+  "hints": [
+    "The target is a single 3 × 4 image: the two images of the start, averaged number by number.",
+    "Its top-left number is 6, halfway between 0 and 12, the top-left numbers of the two images. Only one axis goes in the bin."
+  ]
+}
