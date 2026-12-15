@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
-    "endless:sample": "vitest run src/game/endlessSample.test.ts -u",
+    "endless:sample": "vitest run src/game/endlessSample.test.ts -u -t 'the sample file matches the generator'",
     "e2e": "playwright test",
     "format": "prettier --write ."
   },

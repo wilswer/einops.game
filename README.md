@@ -32,13 +32,14 @@ pixel pictures.
 
 Below the chapters, the course map links to endless practice: random puzzles
 made by a seeded generator, at a difficulty you pick (easy, medium or hard).
-Harder puzzles start from bigger tensors and need more calls. Every puzzle is a
-puzzle level: the live result is hidden, so you work out the calls yourself.
-Show result reveals it for the current puzzle, and Show answer prints a
-solution. A puzzle where you looked at the answer does not count. There is no
-par and there are no stars. The number of puzzles solved is kept only while the
-page is open: nothing is saved, and course progress is untouched. The seed is in
-the URL, so a link brings back the same puzzle.
+Easy is one simple call, medium is one call that combines several moves, and
+hard is two calls. Like the course's puzzle levels, the live result is hidden,
+so you work out the calls yourself. Show result reveals it for the current
+puzzle, and Show answer prints a solution. A puzzle where you looked at the
+answer does not count, even if you come back to it later. There is no par and
+there are no stars. The number of puzzles solved is kept only while the page is
+open: nothing is saved, and course progress is untouched. The seed is in the
+URL, so a link brings back the same puzzle.
 
 ## Development
 
