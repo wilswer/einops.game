@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { formatShape, formatStars, formatValue } from './format';
 import { originColor } from './colors';
-import { DRAW_CAP, tileIndex, tileLayout, tooBig } from './layout';
+import {
+  DRAW_CAP,
+  PIXEL_CELL,
+  TILE_CELL,
+  fitCells,
+  sliceLabel,
+  tileIndex,
+  tileLayout,
+  tooBig,
+} from './layout';
 import { chapterColor, codeTokens, contrast } from './theme';
 import appCss from '../app.css?raw';
 
@@ -168,5 +177,42 @@ describe('tooBig', () => {
     expect(tooBig([6, 8, 9], 'tiles')).toBe(true);
     expect(tooBig([20, 20], 'tiles')).toBe(false);
     expect(tooBig([6, 8, 8], 'tiles')).toBe(false);
+  });
+});
+
+describe('fitCells', () => {
+  it('draws small images larger, up to 16 px', () => {
+    expect(fitCells([8, 8], PIXEL_CELL, 310)).toBe(16);
+    expect(fitCells([8, 8], PIXEL_CELL, 100)).toBe(12); // 12.5
+  });
+  it('keeps wide images at 6 px or more', () => {
+    // Six 8 × 8 slices in a row, 16 px apart: (310 - 80) / 48 is under 6.
+    expect(fitCells([6, 8, 8], PIXEL_CELL, 310)).toBe(6);
+    expect(fitCells([6, 8, 8], PIXEL_CELL, 800)).toBe(15); // 720 / 48
+  });
+  it('fits the height too', () => {
+    expect(fitCells([16, 24], PIXEL_CELL, 318, 160)).toBe(10); // not 13
+  });
+  it('counts the gaps between tiles and the slice labels', () => {
+    // 12 tiles and 11 gaps of 3 px: (300 - 33) / 12 = 22.25.
+    expect(fitCells([12], TILE_CELL, 300)).toBe(22);
+    expect(fitCells([3, 8], TILE_CELL, 318, 200)).toBe(26);
+    // Two rows of slices, 14 px apart, each with an 18 px label above:
+    // 2 * (2t + 3 + 18) + 14 <= 150 gives t <= 23.5.
+    expect(fitCells([2, 3, 2, 2], TILE_CELL, 1000, 150)).toBe(23);
+  });
+  it('never goes below the minimum', () => {
+    expect(fitCells([200], TILE_CELL, 300)).toBe(TILE_CELL.min);
+    expect(fitCells([6, 8, 8], PIXEL_CELL, 0)).toBe(PIXEL_CELL.min);
+  });
+});
+
+describe('sliceLabel', () => {
+  it('names a slice by its axes, or by indices without names', () => {
+    expect(sliceLabel(2, ['h', 'w'], 0, 0)).toBe('');
+    expect(sliceLabel(3, ['b', 'h', 'w'], 0, 1)).toBe('b=1');
+    expect(sliceLabel(3, undefined, 0, 1)).toBe('1');
+    expect(sliceLabel(4, ['b', 'c', 'h', 'w'], 1, 0)).toBe('b=1, c=0');
+    expect(sliceLabel(4, undefined, 1, 0)).toBe('1,0');
   });
 });

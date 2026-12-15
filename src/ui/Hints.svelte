@@ -41,5 +41,6 @@
   .answer {
     font: 14px var(--font-mono);
     white-space: pre;
+    overflow-x: auto; /* a long line scrolls in place, not the page */
   }
 </style>

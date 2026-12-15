@@ -1,19 +1,19 @@
 <script lang="ts">
   import type { Tensor } from '../engine/tensor';
-  import { tileIndex, type TileLayout } from './layout';
-
-  const PX = 6; // screen pixels per tensor element
+  import { PIXEL_CELL, tileIndex, type TileLayout } from './layout';
 
   let {
     tensor,
     layout,
     sliceLabel,
     pop = false,
+    px = PIXEL_CELL.min,
   }: {
     tensor: Tensor;
     layout: TileLayout;
     sliceLabel: (gr: number, gc: number) => string;
     pop?: boolean;
+    px?: number; // screen pixels per tensor element
   } = $props();
 
   const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -45,7 +45,7 @@
           <div
             class="image"
             class:pop
-            style="grid-template-columns: repeat({layout.cols}, {PX}px); grid-auto-rows: {PX}px"
+            style="grid-template-columns: repeat({layout.cols}, {px}px); grid-auto-rows: {px}px"
           >
             {#each range(layout.rows) as r (r)}
               {#each range(layout.cols) as c (c)}

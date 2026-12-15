@@ -144,3 +144,17 @@ test('a multi-step answer chains its steps', async ({ page }) => {
     ].join('\n'),
   );
 });
+
+test('small pixel images draw larger', async ({ page }) => {
+  await page.goto('/#/level/images-05');
+  const target = page
+    .getByTestId('tensor-panel')
+    .nth(1)
+    .getByTestId('tensor-view');
+  const box = await target.boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(96);
+  const sideways = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(sideways).toBeLessThanOrEqual(0);
+});

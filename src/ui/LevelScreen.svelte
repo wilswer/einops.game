@@ -14,7 +14,9 @@
     type Session,
   } from '../game/session';
   import { formatShape, formatStars } from './format';
+  import { PANEL_FRAME } from './layout';
   import TensorView from './TensorView.svelte';
+  import TargetMini from './TargetMini.svelte';
   import NotFound from './NotFound.svelte';
   import Workspace from './Workspace.svelte';
   import IntroPanel from './IntroPanel.svelte';
@@ -25,6 +27,8 @@
   const ref = $derived(findLevel(courses, id));
   // A fresh session whenever the route names another level.
   let session = $derived<Session | undefined>(ref && startSession(ref.level));
+  let columnWidth = $state(0); // pixel views grow to fill the column
+  let targetPanel = $state<HTMLElement>();
 
   function onCommit(builder: BuilderState) {
     if (!ref || !session) return;
@@ -90,7 +94,9 @@
     {/if}
   {/key}
 
-  <div class="views">
+  <TargetMini {level} panel={targetPanel} />
+
+  <div class="views" bind:clientWidth={columnWidth}>
     <section>
       <h2>
         {steps === 0 ? 'Start' : `After step ${steps}`} · shape {formatShape(
@@ -107,17 +113,23 @@
             originCount={level.start.values.length}
             renderer={level.renderer}
             pop={steps > 0}
+            width={columnWidth - PANEL_FRAME}
           />
         {/key}
       </div>
     </section>
     <section>
       <h2>Target · shape {formatShape(level.target.shape)}</h2>
-      <div class="card panel" data-testid="tensor-panel">
+      <div
+        class="card panel"
+        data-testid="tensor-panel"
+        bind:this={targetPanel}
+      >
         <TensorView
           tensor={level.target}
           originCount={level.start.values.length}
           renderer={level.renderer}
+          width={columnWidth - PANEL_FRAME}
         />
       </div>
     </section>
@@ -199,13 +211,20 @@
     flex-wrap: wrap;
     gap: 1.5rem 3rem;
   }
+  .views section {
+    min-width: 0; /* a wide tensor scrolls in its panel, not the page */
+  }
   h2 {
     margin: 1rem 0 0.5rem;
     font-size: 1.05rem;
   }
   .panel {
     display: inline-block;
+    box-sizing: border-box;
+    max-width: 100%;
     padding: 12px 14px;
+    overflow-x: auto;
+    vertical-align: top; /* scrolling moves the baseline to the bottom edge */
   }
   .banner {
     display: flex;
@@ -241,6 +260,14 @@
   }
   .next:active {
     box-shadow: var(--piece-shade-soft-pressed);
+  }
+  @media (max-width: 600px) {
+    .next {
+      display: inline-flex;
+      align-items: center;
+      box-sizing: border-box;
+      min-height: 44px; /* as tall as the buttons beside it */
+    }
   }
   [role='alert'] {
     color: var(--error);

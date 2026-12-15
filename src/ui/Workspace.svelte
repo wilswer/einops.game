@@ -14,6 +14,7 @@
     selected,
   } from './dnd';
   import { formatShape } from './format';
+  import { PANEL_FRAME } from './layout';
   import Chip from './Chip.svelte';
   import SplitDialog from './SplitDialog.svelte';
   import TensorView from './TensorView.svelte';
@@ -59,6 +60,7 @@
         : "Doesn't match the target yet",
   );
 
+  let resultWidth = $state(0); // a pixel result grows to fill the row
   let splitting = $state<string | null>(null);
   const splitInfo = $derived(builder.axes.find((a) => a.name === splitting));
   let newSize = $state<number | null>(2);
@@ -328,7 +330,7 @@
 </div>
 
 {#if !disabled && mode === 'learn'}
-  <div class="result">
+  <div class="result" bind:clientWidth={resultWidth}>
     <section>
       <h2>
         Your result{result.ok
@@ -346,6 +348,7 @@
             axes={result.axes.map((a) => a.name)}
             originCount={level.start.values.length}
             renderer={level.renderer}
+            width={resultWidth - PANEL_FRAME}
           />
         {:else}
           <div class="empty"></div>
@@ -549,17 +552,27 @@
     gap: 2rem;
     margin-top: 1.5rem;
   }
+  .result section {
+    min-width: 0; /* a wide tensor scrolls in its panel, not the page */
+  }
   h2 {
     margin: 0 0 0.5rem;
     font-size: 1.05rem;
   }
   .panel {
     display: inline-block;
+    box-sizing: border-box;
+    max-width: 100%;
     padding: 12px 14px;
+    overflow-x: auto;
+    vertical-align: top; /* scrolling moves the baseline to the bottom edge */
   }
   .panel.blank {
     border-style: dashed;
     background: transparent;
+    /* Nothing to scroll: keeps the baseline alignment it had. */
+    overflow: visible;
+    vertical-align: baseline;
   }
   .empty {
     width: 120px;
@@ -577,5 +590,10 @@
   }
   .match.ok::before {
     content: '✓ ';
+  }
+  @media (max-width: 600px) {
+    .bin {
+      flex-basis: 100%; /* its own row, the reductions below it */
+    }
   }
 </style>

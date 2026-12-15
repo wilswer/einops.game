@@ -1,7 +1,13 @@
 <script lang="ts">
   import { numel, type Tensor } from '../engine/tensor';
   import type { Renderer } from '../game/types';
-  import { tileLayout, tooBig } from './layout';
+  import {
+    PIXEL_CELL,
+    fitCells,
+    sliceLabel,
+    tileLayout,
+    tooBig,
+  } from './layout';
   import TileGrid from './TileGrid.svelte';
   import PixelGrid from './PixelGrid.svelte';
 
@@ -11,13 +17,17 @@
     originCount,
     renderer,
     pop = false,
+    width,
   }: {
     tensor: Tensor;
     axes?: string[];
     originCount: number;
     renderer: Renderer;
     pop?: boolean; // the tiles pop in as they mount
+    width?: number; // px the view may take: pixel views grow to fill it
   } = $props();
+
+  const EDGE_LABEL = 40; // room for the row label beside the grid
 
   const rank = $derived(tensor.shape.length);
   const layout = $derived(tileLayout(tensor.shape));
@@ -26,15 +36,13 @@
 
   const colLabel = $derived(axes && rank >= 1 ? `${axes[rank - 1]} →` : '');
   const rowLabel = $derived(axes && rank >= 2 ? `${axes[rank - 2]} ↓` : '');
+  const labelSlice = (gr: number, gc: number) => sliceLabel(rank, axes, gr, gc);
 
-  // Slice labels: "b=0" with axis names, plain indices without.
-  function sliceLabel(gr: number, gc: number): string {
-    if (rank === 3) return axes ? `${axes[0]}=${gc}` : `${gc}`;
-    if (rank === 4) {
-      return axes ? `${axes[0]}=${gr}, ${axes[1]}=${gc}` : `${gr},${gc}`;
-    }
-    return '';
-  }
+  const px = $derived(
+    width === undefined
+      ? PIXEL_CELL.min
+      : fitCells(tensor.shape, PIXEL_CELL, width - (rowLabel ? EDGE_LABEL : 0)),
+  );
 </script>
 
 <div
@@ -54,9 +62,15 @@
         <div class="edge left">{rowLabel}</div>
       {/if}
       {#if renderer === 'tiles'}
-        <TileGrid {tensor} {layout} {originCount} {sliceLabel} {pop} />
+        <TileGrid
+          {tensor}
+          {layout}
+          {originCount}
+          sliceLabel={labelSlice}
+          {pop}
+        />
       {:else}
-        <PixelGrid {tensor} {layout} {sliceLabel} {pop} />
+        <PixelGrid {tensor} {layout} sliceLabel={labelSlice} {pop} {px} />
       {/if}
     </div>
   {/if}

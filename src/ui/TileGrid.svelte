@@ -2,7 +2,7 @@
   import type { Tensor } from '../engine/tensor';
   import { formatValue } from './format';
   import { originColor } from './colors';
-  import { tileIndex, type TileLayout } from './layout';
+  import { TILE_CELL, tileIndex, type TileLayout } from './layout';
 
   let {
     tensor,
@@ -10,18 +10,20 @@
     originCount,
     sliceLabel,
     pop = false,
+    size = TILE_CELL.max,
   }: {
     tensor: Tensor;
     layout: TileLayout;
     originCount: number;
     sliceLabel: (gr: number, gc: number) => string;
     pop?: boolean;
+    size?: number; // px per tile; the number and corners scale with it
   } = $props();
 
   const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 </script>
 
-<div class="slices">
+<div class="slices" style="--tile: {size}px">
   {#each range(layout.gridRows) as gr (gr)}
     <div class="slice-row">
       {#each range(layout.gridCols) as gc (gc)}
@@ -31,7 +33,7 @@
           {/if}
           <div
             class="tiles"
-            style="grid-template-columns: repeat({layout.cols}, 26px)"
+            style="grid-template-columns: repeat({layout.cols}, var(--tile))"
           >
             {#each range(layout.rows) as r (r)}
               {#each range(layout.cols) as c (c)}
@@ -82,13 +84,13 @@
   }
   /* Flat: tiles are read, not grabbed. */
   .tile {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
+    width: var(--tile);
+    height: var(--tile);
+    border-radius: calc(var(--tile) * 7 / 26);
     display: flex;
     align-items: center;
     justify-content: center;
-    font: 700 12px var(--font-body);
+    font: 700 calc(var(--tile) * 12 / 26) var(--font-body);
     font-variant-numeric: tabular-nums;
     color: var(--ink);
   }

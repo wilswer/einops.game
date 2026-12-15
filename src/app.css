@@ -138,6 +138,14 @@ pre {
   font: inherit;
 }
 
+/* Phones: every control is at least 44 px tall, an easy target for a thumb. */
+@media (max-width: 600px) {
+  :where(button, input) {
+    box-sizing: border-box;
+    min-height: 44px;
+  }
+}
+
 /* A visible focus ring on everything focusable. */
 :focus-visible {
   outline: 3px solid var(--ink);

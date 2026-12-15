@@ -107,6 +107,11 @@
     width: 5rem;
     font: 14px var(--font-mono);
   }
+  @media (max-width: 600px) {
+    input {
+      font-size: 16px; /* smaller text makes iOS zoom in on focus */
+    }
+  }
   .error {
     color: var(--error);
   }
