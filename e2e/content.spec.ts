@@ -127,3 +127,20 @@ test('a two-step level solves multi-01', async ({ page }) => {
     'Solved in 2 commits (par 2)',
   );
 });
+
+test('a multi-step answer chains its steps', async ({ page }) => {
+  await page.goto('/#/level/multi-01');
+  const btn = page.getByTestId('hint-btn');
+  while (await btn.count()) await btn.click();
+  // Three teaching hints, then the answer.
+  const answer = page.getByTestId('hint-text-3');
+  await expect(answer).toBeVisible();
+  // innerText follows the rendered line breaks, so this checks the style too.
+  expect(await answer.innerText()).toBe(
+    [
+      'Answer:',
+      "x = reduce(x, 'h w -> h', 'mean')",
+      "x = repeat(x, 'h -> h w', w=4)",
+    ].join('\n'),
+  );
+});

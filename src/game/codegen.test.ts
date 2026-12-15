@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Step } from '../engine';
-import { solutionToPython, stepToPython } from './codegen';
+import { answerHint, solutionToPython, stepToPython } from './codegen';
 import { resolveLevel } from './level';
 import type { LevelFile } from './types';
 
@@ -55,6 +55,25 @@ describe('stepToPython', () => {
     expect(
       stepToPython({ op: 'rearrange', pattern: 'a b -> b a', sizes: {} }, 'y'),
     ).toBe("rearrange(y, 'a b -> b a')");
+  });
+});
+
+describe('answerHint', () => {
+  it('puts a one-step answer on the same line', () => {
+    expect(answerHint([{ op: 'rearrange', pattern: 'b h w -> h (b w)' }])).toBe(
+      "Answer: rearrange(x, 'b h w -> h (b w)')",
+    );
+  });
+
+  it('writes each step of a longer answer as an assignment to x', () => {
+    expect(
+      answerHint([
+        { op: 'reduce', pattern: 'h w -> h', reduction: 'mean' },
+        { op: 'repeat', pattern: 'h -> h w', sizes: { w: 4 } },
+      ]),
+    ).toBe(
+      "Answer:\nx = reduce(x, 'h w -> h', 'mean')\nx = repeat(x, 'h -> h w', w=4)",
+    );
   });
 });
 

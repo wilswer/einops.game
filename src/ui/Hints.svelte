@@ -1,14 +1,12 @@
 <script lang="ts">
-  import { stepToPython } from '../game/codegen';
+  import { answerHint } from '../game/codegen';
   import type { ResolvedLevel } from '../game/types';
 
   let { level }: { level: ResolvedLevel } = $props();
 
   const teaching = $derived(level.file.hints);
   // The generated last hint: the file's hints never hold the answer.
-  const answer = $derived(
-    'Answer: ' + level.file.solution.map((s) => stepToPython(s)).join('\n'),
-  );
+  const answer = $derived(answerHint(level.file.solution));
   const all = $derived([...teaching, answer]);
 
   let shown = $state(0);

@@ -27,6 +27,16 @@ export function stepToPython(step: Step, varName = 'x'): string {
   return `${step.op}(${args.join(', ')})`;
 }
 
+/**
+ * The generated last hint. One step stays on the "Answer:" line; longer
+ * answers put each step on its own line as `x = <call>`, so each call reads
+ * as applying to the previous step's result.
+ */
+export function answerHint(steps: readonly Step[]): string {
+  if (steps.length === 1) return `Answer: ${stepToPython(steps[0])}`;
+  return ['Answer:', ...steps.map((s) => `x = ${stepToPython(s)}`)].join('\n');
+}
+
 function startLine(level: ResolvedLevel): string {
   const { shape } = level.file.start;
   const fill = level.file.start.fill ?? 'arange';
