@@ -4,6 +4,7 @@ import {
   formatStars,
   formatValue,
   rangeCaption,
+  starsLabel,
   valueRange,
 } from './format';
 import { originColor } from './colors';
@@ -15,6 +16,7 @@ import {
   sliceLabel,
   tileIndex,
   tileLayout,
+  tileTextScale,
   tooBig,
 } from './layout';
 import { chapterColor, codeTokens, contrast } from './theme';
@@ -104,6 +106,15 @@ describe('formatStars', () => {
   });
 });
 
+describe('starsLabel', () => {
+  it('reads the stars out, or says the level is unsolved', () => {
+    expect(starsLabel(undefined)).toBe('not solved yet');
+    expect(starsLabel(1)).toBe('1 of 3 stars');
+    expect(starsLabel(2)).toBe('2 of 3 stars');
+    expect(starsLabel(3)).toBe('3 of 3 stars');
+  });
+});
+
 describe('formatValue', () => {
   it('prints whole numbers as integers', () => {
     expect(formatValue(3)).toBe('3');
@@ -189,6 +200,17 @@ describe('tileLayout', () => {
     expect(tileIndex(tileLayout([2, 2, 3, 4]), 1, 0, 2, 3)).toBe(
       (1 * 2 + 0) * 12 + 2 * 4 + 3,
     );
+  });
+});
+
+describe('tileTextScale', () => {
+  it('keeps up to three characters at full size', () => {
+    expect(tileTextScale('5')).toBe(1);
+    expect(tileTextScale('123')).toBe(1);
+  });
+  it('shrinks a longer value to the width of three characters', () => {
+    expect(tileTextScale('4.67')).toBe(0.75);
+    expect(tileTextScale('-12.35')).toBe(0.5);
   });
 });
 

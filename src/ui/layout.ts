@@ -28,6 +28,14 @@ export function tileIndex(
   return ((gr * l.gridCols + gc) * l.rows + r) * l.cols + c;
 }
 
+/**
+ * A tile's number fits three characters at full size; a longer one, such as
+ * 4.67, shrinks to the same width so it stays inside its tile.
+ */
+export function tileTextScale(text: string): number {
+  return text.length <= 3 ? 1 : 3 / text.length;
+}
+
 export const DRAW_CAP: Record<Renderer, number> = { tiles: 400, pixels: 4096 };
 
 export function tooBig(shape: readonly number[], renderer: Renderer): boolean {

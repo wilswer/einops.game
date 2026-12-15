@@ -2,7 +2,12 @@
   import type { Tensor } from '../engine/tensor';
   import { formatValue } from './format';
   import { originColor } from './colors';
-  import { TILE_CELL, tileIndex, type TileLayout } from './layout';
+  import {
+    TILE_CELL,
+    tileIndex,
+    tileTextScale,
+    type TileLayout,
+  } from './layout';
 
   let {
     tensor,
@@ -38,16 +43,15 @@
             {#each range(layout.rows) as r (r)}
               {#each range(layout.cols) as c (c)}
                 {@const i = tileIndex(layout, gr, gc, r, c)}
+                {@const text = formatValue(tensor.values[i])}
                 <div
                   class="tile"
                   class:pop
                   data-testid="tile"
-                  style="background: {originColor(
-                    tensor.origins[i],
-                    originCount,
-                  )}"
+                  style:background={originColor(tensor.origins[i], originCount)}
+                  style:--fit={tileTextScale(text)}
                 >
-                  {formatValue(tensor.values[i])}
+                  {text}
                 </div>
               {/each}
             {/each}
@@ -90,7 +94,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font: 700 calc(var(--tile) * 12 / 26) var(--font-body);
+    font: 700 calc(var(--tile) * 12 / 26 * var(--fit)) var(--font-body);
     font-variant-numeric: tabular-nums;
     color: var(--ink);
   }

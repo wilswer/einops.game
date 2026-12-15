@@ -2,7 +2,7 @@
   import type { Course } from '../game/course';
   import type { ChapterFile } from '../game/types';
   import { courses, progress } from './appState';
-  import { formatStars } from './format';
+  import { formatStars, starsLabel } from './format';
   import { chapterColor } from './theme';
 
   // No level field for it: the color follows the ops the levels allow.
@@ -49,7 +49,7 @@
                   <span data-testid="level-mode-{id}">
                     {level?.file.mode === 'puzzle' ? 'Puzzle' : 'Learn'}
                   </span>
-                  <span class="stars" aria-label="stars">
+                  <span class="stars" role="img" aria-label={starsLabel(stars)}>
                     {stars ? formatStars(stars) : '☆☆☆'}
                   </span>
                 </span>

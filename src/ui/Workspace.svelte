@@ -106,7 +106,9 @@
 
 <svelte:window
   onkeydown={(e) => {
-    if (e.key === 'Escape') selected.set(null);
+    if (e.key !== 'Escape') return;
+    selected.set(null);
+    splitting = null; // closes the split dialog, as Cancel does
   }}
 />
 
@@ -355,13 +357,16 @@
         {/if}
       </div>
     </section>
-    <p
-      class="match"
-      class:ok={result.ok && result.matches}
-      data-testid="match-indicator"
-    >
-      {verdict}
-    </p>
+    <!-- An incomplete step already says what is missing, under the board. -->
+    {#if step.ok}
+      <p
+        class="match"
+        class:ok={result.ok && result.matches}
+        data-testid="match-indicator"
+      >
+        {verdict}
+      </p>
+    {/if}
   </div>
 {:else if !disabled}
   <!-- A puzzle hides the result where it would be, but says so; an error

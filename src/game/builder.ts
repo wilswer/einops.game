@@ -1,4 +1,5 @@
 import { isValidAxisName, type Op, type Reduction, type Step } from '../engine';
+import { PYTHON_KEYWORDS } from './axisNames';
 import type { AxisInfo } from './types';
 
 export type Elem =
@@ -227,6 +228,10 @@ export function splitAxis(
   ]);
   for (const { name } of parts) {
     if (!isValidAxisName(name)) return fail(`${name} isn't a valid axis name.`);
+    // The copied code is Python, where a keyword can't be a keyword argument.
+    if (PYTHON_KEYWORDS.has(name)) {
+      return fail(`${name} is a Python keyword, so it can't be an axis name.`);
+    }
     if (used.has(name)) return fail(`${name} is already used.`);
     used.add(name);
   }

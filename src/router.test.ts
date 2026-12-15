@@ -13,6 +13,8 @@ describe('parseRoute', () => {
     ['#/level', { page: 'notFound' }],
     ['#/about/x', { page: 'notFound' }],
     ['about', { page: 'notFound' }],
+    ['#/level/a%20b', { page: 'level', id: 'a b' }],
+    ['#/level/%E0%A4%A', { page: 'notFound' }], // a malformed escape
   ])('%j -> %j', (hash, route) => {
     expect(parseRoute(hash)).toEqual(route);
   });

@@ -214,6 +214,15 @@ describe('splitAxis rejects', () => {
     [[p('h', 2), p('w2', null)], 'h is already used.'],
     [[p('x', 2), p('x', 2)], 'x is already used.'],
     [[p('2x', 2), p('w2', null)], "2x isn't a valid axis name."],
+    // einops compiles axis names into Python, and the copied code is Python.
+    [
+      [p('in', 2), p('out', null)],
+      "in is a Python keyword, so it can't be an axis name.",
+    ],
+    [
+      [p('w1', 2), p('None', null)],
+      "None is a Python keyword, so it can't be an axis name.",
+    ],
     [[p('w1', 4)], 'Split into at least two parts.'],
   ])('%j', (parts, message) => {
     const s = fresh();

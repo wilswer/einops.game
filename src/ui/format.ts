@@ -34,3 +34,8 @@ export function formatShape(shape: readonly number[]): string {
 export function formatStars(stars: 1 | 2 | 3 | undefined): string {
   return stars ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
 }
+
+/** The stars in words, for screen readers. */
+export function starsLabel(stars: 1 | 2 | 3 | undefined): string {
+  return stars ? `${stars} of 3 stars` : 'not solved yet';
+}

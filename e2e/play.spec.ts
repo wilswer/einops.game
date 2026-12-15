@@ -212,6 +212,64 @@ test('a split shows its parts and errors inline', async ({ page }) => {
   await expect(page.getByTestId('out-chip-w1')).toHaveCount(0);
 });
 
+test('Escape closes the split dialog', async ({ page }) => {
+  await page.goto('/#/level/split-01');
+  await page.getByTestId('split-btn-i').click();
+  await expect(page.getByTestId('split-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('split-dialog')).toHaveCount(0);
+  // Also while typing in it, and nothing is split.
+  await page.getByTestId('split-btn-i').click();
+  await page.getByTestId('split-size-0').fill('2');
+  await page.getByTestId('split-size-0').press('Escape');
+  await expect(page.getByTestId('split-dialog')).toHaveCount(0);
+  await expect(page.getByTestId('chip-i')).toBeVisible();
+});
+
+test('an incomplete step says so once', async ({ page }) => {
+  await page.goto('/#/level/shapes-01');
+  await expect(page.getByText('Place every axis in the output.')).toHaveCount(
+    1,
+  );
+  await expect(page.getByTestId('match-indicator')).toHaveCount(0);
+  await place(page, 'w');
+  await place(page, 'h');
+  await expect(page.getByTestId('match-indicator')).toHaveText(
+    'Matches the target',
+  );
+});
+
+test('long tile values stay inside their tiles', async ({ page }) => {
+  await page.goto('/#/level/multi-01');
+  await page.getByTestId('op-tab-reduce').click();
+  await place(page, 'h', 'bin');
+  await place(page, 'w');
+  const tiles = page.getByTestId('tensor-panel').nth(2).getByTestId('tile');
+  await expect(tiles).toHaveText(['7', '4.67', '8', '6.33']);
+  // How far each tile's text sticks out past the tile, in px.
+  const spill = await tiles.evaluateAll((els) =>
+    els.map((el) => {
+      const text = document.createRange();
+      text.selectNodeContents(el);
+      return text.getBoundingClientRect().width - el.clientWidth;
+    }),
+  );
+  for (const px of spill) expect(px).toBeLessThanOrEqual(0);
+});
+
+test('the map reads out the stars of each level', async ({ page }) => {
+  await page.goto('/#/level/shapes-01');
+  await place(page, 'w');
+  await place(page, 'h');
+  await page.getByTestId('commit-btn').click();
+  await expect(page.getByTestId('solved-banner')).toBeVisible();
+  await page.goto('/#/');
+  const stars = (id: string, name: string) =>
+    page.getByTestId(`level-link-${id}`).getByRole('img', { name });
+  await expect(stars('shapes-01', '3 of 3 stars')).toBeVisible();
+  await expect(stars('shapes-02', 'not solved yet')).toBeVisible();
+});
+
 test('drag shows placement hints', async ({ page }) => {
   await page.goto('/#/level/shapes-01');
   const workspace = page.locator('.workspace');
