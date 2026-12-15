@@ -284,6 +284,12 @@ test('inputs are big enough that iOS does not zoom in', async ({ page }) => {
   expect(await fontSize('new-axis-size')).toBeGreaterThanOrEqual(16);
 });
 
+test("the map's endless link is a tap target", async ({ page }) => {
+  await page.goto('/');
+  const box = await page.getByTestId('endless-link').boundingBox();
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+});
+
 test('endless practice plays by tapping', async ({ page }) => {
   await page.goto('/#/endless/easy/' + reorder.seed);
   for (const id of [

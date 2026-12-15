@@ -68,7 +68,9 @@
     Random puzzles that mix everything from the course. Pick easy, medium or
     hard. No par, no stars.
   </p>
-  <a href="#/endless" data-testid="endless-link">Start practicing →</a>
+  <a class="start" href="#/endless" data-testid="endless-link">
+    Start practicing →
+  </a>
 </section>
 
 <style>
@@ -145,6 +147,21 @@
   }
   .level:not(.solved) .stars {
     color: var(--muted);
+  }
+  .start {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px; /* easy to tap, like the level tiles */
+    padding: 0 16px;
+    border-radius: 14px;
+    background: var(--c-tint);
+    color: var(--ink);
+    box-shadow: var(--piece-shade-soft);
+    font: 500 1rem/1.25 var(--font-display);
+    text-decoration: none;
+  }
+  .start:active {
+    box-shadow: var(--piece-shade-soft-pressed);
   }
   @media (max-width: 600px) {
     ul {
