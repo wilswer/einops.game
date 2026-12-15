@@ -164,6 +164,29 @@ describe('difficulty shapes', () => {
     }
   });
 
+  it('easy draws all four kinds of call', () => {
+    const kinds = new Set<string>();
+    for (const s of SEEDS) {
+      const shape = describeCall(level('easy', s).file.solution[0]);
+      if (shape.op !== 'rearrange') kinds.add(shape.op);
+      else kinds.add(shape.merges > 0 ? 'merge' : 'reorder');
+    }
+    expect([...kinds].sort()).toEqual(['merge', 'reduce', 'reorder', 'repeat']);
+  });
+
+  it('hard draws every family', () => {
+    const ops = new Set(
+      SEEDS.map((s) =>
+        level('hard', s)
+          .file.solution.map((step) => step.op)
+          .join(),
+      ),
+    );
+    expect(ops).toContain('reduce,repeat');
+    expect(ops).toContain('reduce,reduce');
+    expect([...ops].some((o) => o.startsWith('rearrange'))).toBe(true);
+  });
+
   it('no hard puzzle fits in one call', () => {
     for (const s of SEEDS) {
       const l = level('hard', s);
