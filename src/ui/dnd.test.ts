@@ -5,6 +5,7 @@ import {
   dragging,
   draggable,
   fromKeyboard,
+  keepTapsAfterTouchDrags,
   placeInGap,
   placeOnChip,
   selected,
@@ -192,5 +193,20 @@ describe('fromKeyboard', () => {
     expect(fromKeyboard({ type: 'click', detail: 1 })).toBe(false);
     // pointer events always carry detail 0, so detail alone can't tell
     expect(fromKeyboard({ type: 'pointerup', detail: 0 })).toBe(false);
+  });
+});
+
+describe('keepTapsAfterTouchDrags', () => {
+  it('adds one passive touchstart listener that does nothing', () => {
+    const target = { addEventListener: vi.fn() };
+    keepTapsAfterTouchDrags(target);
+    expect(target.addEventListener).toHaveBeenCalledTimes(1);
+    const [type, listener, options] = target.addEventListener.mock.calls[0];
+    expect(type).toBe('touchstart');
+    expect(options).toEqual({ passive: true });
+    const event = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
+    listener(event);
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(event.stopPropagation).not.toHaveBeenCalled();
   });
 });

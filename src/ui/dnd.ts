@@ -242,6 +242,22 @@ export const draggable: Action<HTMLElement, string> = (node, initial) => {
   };
 };
 
+/**
+ * Call once at startup with `window`. On iPhone Safari, after a touch drag on
+ * a chip (touch-action: none), the first tap on a button with no touch
+ * listener shows the pressed state but fires no click; the second tap works.
+ * Tested on a device: releasing pointer capture, deferring the drop, and not
+ * calling preventDefault while dragging each left it broken. One empty passive
+ * touchstart listener on the page fixes it: Safari then sends every touch
+ * through the page's touch events instead of its own tap handling. Being
+ * passive, it never delays scrolling.
+ */
+export function keepTapsAfterTouchDrags(
+  target: Pick<Window, 'addEventListener'>,
+): void {
+  target.addEventListener('touchstart', () => {}, { passive: true });
+}
+
 /** Dropped on a chip: into that chip's group, before or after it. */
 export function placeOnChip(
   output: Elem[][],

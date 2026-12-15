@@ -197,6 +197,30 @@ test('touch drag places a chip', async ({ page }) => {
   expect(await page.evaluate(() => window.scrollY)).toBe(before);
 });
 
+test('the page listens for touches, so taps after a drag still click', async ({
+  page,
+}) => {
+  // iPhone Safari skips the first click on a button with no touch listener
+  // after a touch drag on a chip. Playwright can't reproduce Safari's touch
+  // handling, so this checks the fix is installed: one passive touchstart
+  // listener on window, added when the app starts.
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    (window as unknown as { touchListeners: string[] }).touchListeners = seen;
+    const add = window.addEventListener.bind(window);
+    window.addEventListener = ((type: string, listener, options) => {
+      if (type === 'touchstart') seen.push(JSON.stringify(options ?? null));
+      return add(type, listener, options);
+    }) as typeof window.addEventListener;
+  });
+  await page.goto('/#/level/shapes-01');
+  await expect(page.getByTestId('chip-h')).toBeVisible();
+  const seen = await page.evaluate(
+    () => (window as unknown as { touchListeners: string[] }).touchListeners,
+  );
+  expect(seen).toContain('{"passive":true}');
+});
+
 test('tap targets are at least 44px tall', async ({ page }) => {
   await page.goto('/#/level/merge-02');
   await page.getByTestId('chip-h').tap();
