@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
+    "endless:sample": "vitest run src/game/endlessSample.test.ts -u",
     "e2e": "playwright test",
     "format": "prettier --write ."
   },
