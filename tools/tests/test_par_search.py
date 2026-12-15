@@ -51,3 +51,31 @@ def test_growing_target_reports_not_exhausted():
     result = find_one_step(x, target)
     assert result.found is None
     assert result.exhausted is False
+
+
+def test_finds_rearrange_that_needs_a_split():
+    # Regression: split sizes were never passed to einops, so every candidate
+    # with a split raised and was skipped, and this one-call solution was missed.
+    x = _arange(2, 6)
+    target = einops.rearrange(einops.rearrange(x, "a b -> (a b)"), "(p q) -> p q", p=4)
+    result = find_one_step(x, target)
+    assert result.found is not None
+    got = eval(result.found, {"rearrange": einops.rearrange, "x": x})
+    assert np.array_equal(got, target)
+
+
+def test_finds_pooling_reduce():
+    x = _arange(4, 4)
+    target = einops.reduce(x, "(h h2) (w w2) -> h w", "max", h2=2, w2=2)
+    result = find_one_step(x, target)
+    assert result.found is not None and result.found.startswith("reduce(")
+    got = eval(result.found, {"reduce": einops.reduce, "x": x})
+    assert np.array_equal(got, target)
+
+
+def test_misaligned_reshape_has_no_one_step():
+    x = _arange(2, 6)
+    target = einops.rearrange(einops.rearrange(x, "a b -> (a b)"), "(p q) -> p q", p=3)
+    result = find_one_step(x, target)
+    assert result.found is None
+    assert result.exhausted

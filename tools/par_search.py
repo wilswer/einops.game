@@ -57,18 +57,21 @@ def find_one_step(
         return SearchResult(None, False)
     count = 0
 
-    def try_call(pattern: str, reduction: str | None) -> str | None:
+    def try_call(
+        pattern: str, reduction: str | None, sizes: dict[str, int]
+    ) -> str | None:
         nonlocal count
         if count >= max_candidates:
             raise _CapReached
         count += 1
+        kwargs = "".join(f", {n}={f}" for n, f in sizes.items())
         try:
             if reduction is None:
-                y = einops.rearrange(x, pattern)
-                call = f"rearrange(x, '{pattern}')"
+                y = einops.rearrange(x, pattern, **sizes)
+                call = f"rearrange(x, '{pattern}'{kwargs})"
             else:
-                y = einops.reduce(x, pattern, reduction)
-                call = f"reduce(x, '{pattern}', '{reduction}')"
+                y = einops.reduce(x, pattern, reduction, **sizes)
+                call = f"reduce(x, '{pattern}', '{reduction}'{kwargs})"
         except Exception:  # noqa: BLE001 - an invalid candidate is just skipped
             return None
         y = np.asarray(y, dtype=np.float64)
@@ -80,11 +83,14 @@ def find_one_step(
         for split in product(*(_factorizations(d) for d in x.shape)):
             axes: list[tuple[str, int]] = []
             lhs = []
+            sizes: dict[str, int] = {}
             for factors in split:
                 names = []
                 for f in factors:
                     names.append(f"e{len(axes)}")
                     axes.append((names[-1], f))
+                    if len(factors) > 1:
+                        sizes[names[-1]] = f
                 if not names:
                     lhs.append("1")
                 elif len(names) == 1:
@@ -97,7 +103,7 @@ def find_one_step(
                 for perm in permutations(axes):
                     rhs = _group(list(perm), target.shape)
                     if rhs is not None:
-                        hit = try_call(f"{lhs_str} -> {rhs}", None)
+                        hit = try_call(f"{lhs_str} -> {rhs}", None, sizes)
                         if hit:
                             return SearchResult(hit, True)
             elif target.size < x.size:
@@ -111,7 +117,7 @@ def find_one_step(
                             if rhs is None:
                                 continue
                             for red in REDUCTIONS:
-                                hit = try_call(f"{lhs_str} -> {rhs}", red)
+                                hit = try_call(f"{lhs_str} -> {rhs}", red, sizes)
                                 if hit:
                                     return SearchResult(hit, True)
     except _CapReached:
