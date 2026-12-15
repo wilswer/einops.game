@@ -6,6 +6,15 @@ async function place(page: Page, chip: string, target = 'output-zone') {
   await page.getByTestId(target).click();
 }
 
+/** Click-to-place a chip on the right half of an output chip: merges after it. */
+async function mergeAfter(page: Page, chip: string, onto: string) {
+  await page.getByTestId(`chip-${chip}`).click();
+  const target = page.getByTestId(`out-chip-${onto}`);
+  const box = await target.boundingBox();
+  if (!box) throw new Error(`out-chip-${onto} has no box`);
+  await target.click({ position: { x: box.width * 0.8, y: box.height / 2 } });
+}
+
 test('a unit axis solves order-04', async ({ page }) => {
   await page.goto('/#/level/order-04');
   // The unit lands at the end of the output: add it first so it leads.
@@ -70,4 +79,51 @@ test('a new axis solves repeat-01', async ({ page }) => {
   await page.getByTestId('commit-btn').click();
   await expect(page.getByTestId('solved-banner')).toBeVisible();
   await expect(page.getByTestId('stars')).toHaveText('★★★');
+});
+
+test('a pixel level solves images-01', async ({ page }) => {
+  await page.goto('/#/level/images-01');
+  // The start (six 8 × 8 letters) is drawn as pixels, not number tiles.
+  const start = page.getByTestId('tensor-view').first();
+  await expect(start.locator('.image > div')).toHaveCount(6 * 8 * 8);
+  await expect(start.getByTestId('tile')).toHaveCount(0);
+  await place(page, 'h');
+  await place(page, 'b');
+  await mergeAfter(page, 'w', 'b');
+  await expect(page.getByTestId('code-line')).toHaveText(
+    "rearrange(x, 'b h w -> h (b w)')",
+  );
+  await page.getByTestId('commit-btn').click();
+  await expect(page.getByTestId('solved-banner')).toBeVisible();
+  await expect(page.getByTestId('stars')).toHaveText('★★★');
+});
+
+test('a two-step level solves multi-01', async ({ page }) => {
+  await page.goto('/#/level/multi-01');
+  await page.getByTestId('op-tab-reduce').click();
+  await page.getByTestId('reduction-mean').click();
+  await place(page, 'w', 'bin');
+  await place(page, 'h');
+  await expect(page.getByTestId('code-line')).toHaveText(
+    "reduce(x, 'h w -> h', 'mean')",
+  );
+  await page.getByTestId('commit-btn').click();
+  // The next step starts from the result: its only axis is h.
+  await expect(page.getByText('After step 1 · shape (3,)')).toBeVisible();
+  await expect(page.getByTestId('chip-h')).toBeVisible();
+  await expect(page.getByTestId('chip-w')).toHaveCount(0);
+  await page.getByTestId('op-tab-repeat').click();
+  await page.getByTestId('new-axis-size').fill('4');
+  // The new axis lands at the end of the output: place h first so it leads.
+  await place(page, 'h');
+  await page.getByTestId('new-axis-btn').click();
+  await expect(page.getByTestId('code-line')).toHaveText(
+    "repeat(x, 'h -> h r', r=4)",
+  );
+  await page.getByTestId('commit-btn').click();
+  await expect(page.getByTestId('solved-banner')).toBeVisible();
+  await expect(page.getByTestId('stars')).toHaveText('★★★');
+  await expect(page.getByTestId('solved-banner')).toContainText(
+    'Solved in 2 commits (par 2)',
+  );
 });

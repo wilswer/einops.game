@@ -1,0 +1,21 @@
+{
+  "id": "multi-01",
+  "title": "Fill each row with its mean",
+  "mode": "learn",
+  "start": {
+    "shape": [3, 4],
+    "axes": ["h", "w"],
+    "fill": { "values": [2, 9, 3, 6, 12, 4, 11, 5, 7, 1, 10, 8] }
+  },
+  "solution": [
+    { "op": "reduce", "pattern": "h w -> h", "reduction": "mean" },
+    { "op": "repeat", "pattern": "h -> h w", "sizes": { "w": 4 } }
+  ],
+  "allowed_ops": ["rearrange", "reduce", "repeat"],
+  "intro": "Some targets need more than one call. A call can reduce or repeat, but not both, so a target that needs both takes two steps.\n\nBuild a step and press \"Commit step\". The tensor on the left becomes its result, headed \"After step 1\", and the next step starts from there: the input axes are the result's axes. A merged group becomes one axis, named by joining its parts. After `b h w -> h (b w)` the next step has the axes `h` and `bw`, and only the size of `bw` is kept, so to get `b` and `w` back you split `bw` again.\n\nPar counts the calls in the shortest solution: 2 here. Undo takes back the last step, but every commit still counts toward your stars.",
+  "hints": [
+    "Every number in a target row is the mean of that row in the start: 5 is the mean of 2, 9, 3 and 6.",
+    "Reduce first and commit: the result has one number per row.",
+    "The second step starts from those 3 numbers. Which op makes copies, and where does the new axis go?"
+  ]
+}

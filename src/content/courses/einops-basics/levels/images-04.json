@@ -1,0 +1,25 @@
+{
+  "id": "images-04",
+  "title": "Pixelate",
+  "mode": "puzzle",
+  "renderer": "pixels",
+  "start": {
+    "shape": [6, 8, 8],
+    "axes": ["b", "h", "w"],
+    "fill": { "image": "letters" }
+  },
+  "solution": [
+    {
+      "op": "reduce",
+      "pattern": "b (h h2) (w w2) -> h (b w)",
+      "reduction": "max",
+      "sizes": { "h2": 2, "w2": 2 }
+    }
+  ],
+  "allowed_ops": ["rearrange", "reduce", "repeat"],
+  "hints": [
+    "The target is a strip 4 pixels tall and 24 wide: the six letters side by side at half size, each 2 × 2 block of a letter shrunk to one pixel.",
+    "A target pixel is black if any of the four pixels in its block has ink, and white only if none has. With ink as 1 and paper as 0, which reduction does that?",
+    "Split h and w into 4 × 2: the first part says which block a pixel is in, the second where it sits inside the block. Reduce away the second parts, and lay out the rest as in \"Spell it out\"."
+  ]
+}

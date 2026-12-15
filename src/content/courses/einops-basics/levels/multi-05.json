@@ -1,0 +1,35 @@
+{
+  "id": "multi-05",
+  "title": "Pool, blend, zoom",
+  "mode": "puzzle",
+  "start": {
+    "shape": [2, 4, 4],
+    "axes": ["b", "h", "w"],
+    "fill": {
+      "values": [
+        5, 16, 9, 2, 14, 8, 13, 11, 4, 12, 10, 3, 6, 15, 7, 1, 23, 28, 25, 18,
+        32, 30, 22, 29, 20, 31, 19, 21, 27, 24, 26, 17
+      ]
+    }
+  },
+  "solution": [
+    {
+      "op": "reduce",
+      "pattern": "b (h h2) (w w2) -> b h w",
+      "reduction": "max",
+      "sizes": { "h2": 2, "w2": 2 }
+    },
+    { "op": "reduce", "pattern": "b h w -> h w", "reduction": "mean" },
+    {
+      "op": "repeat",
+      "pattern": "h w -> (h h2) (w w2)",
+      "sizes": { "h2": 2, "w2": 2 }
+    }
+  ],
+  "allowed_ops": ["rearrange", "reduce", "repeat"],
+  "hints": [
+    "Each 2 × 2 block of the target holds one number: the mean of the two images' largest numbers in that block. In the top-left block those are 16 and 32, and their mean is 24.",
+    "That takes two reductions and a repeat, and a step has one op and one reduction: three steps, in the order of the title.",
+    "Order matters: average the two images first and pool after, and the top-left block comes out as 23, not 24."
+  ]
+}

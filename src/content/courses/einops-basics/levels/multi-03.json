@@ -1,0 +1,25 @@
+{
+  "id": "multi-03",
+  "title": "Best average",
+  "mode": "puzzle",
+  "start": {
+    "shape": [2, 3, 4],
+    "axes": ["b", "h", "w"],
+    "fill": {
+      "values": [
+        20, 1, 3, 4, 9, 10, 8, 13, 2, 6, 5, 11, 24, 7, 21, 12, 17, 14, 23, 22,
+        16, 19, 15, 18
+      ]
+    }
+  },
+  "solution": [
+    { "op": "reduce", "pattern": "b h w -> b h", "reduction": "mean" },
+    { "op": "reduce", "pattern": "b h -> b", "reduction": "max" }
+  ],
+  "allowed_ops": ["rearrange", "reduce", "repeat"],
+  "hints": [
+    "The target has one number per image: the mean of its best row. The rows of the first image average 7, 10 and 6, so the target starts with 10.",
+    "10 is neither the first image's largest number, 20, nor the mean of the whole image. A step has one reduction, and this target needs two.",
+    "Average along each row first, and commit. The next step starts from one number per row."
+  ]
+}

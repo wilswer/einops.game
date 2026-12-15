@@ -1,0 +1,19 @@
+{
+  "id": "images-05",
+  "title": "The average letter",
+  "mode": "puzzle",
+  "renderer": "pixels",
+  "start": {
+    "shape": [6, 8, 8],
+    "axes": ["b", "h", "w"],
+    "fill": { "image": "letters" }
+  },
+  "solution": [
+    { "op": "reduce", "pattern": "b h w -> h w", "reduction": "mean" }
+  ],
+  "allowed_ops": ["rearrange", "reduce", "repeat"],
+  "hints": [
+    "The target is a single 8 × 8 picture: the six letters averaged pixel by pixel. The darker a pixel, the more letters have ink there, and white pixels have ink in none.",
+    "Careful: sum draws the same picture, because the grays always run from the smallest number to the largest. The target holds the averages."
+  ]
+}

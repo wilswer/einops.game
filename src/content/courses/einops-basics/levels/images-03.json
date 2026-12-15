@@ -1,0 +1,17 @@
+{
+  "id": "images-03",
+  "title": "Transposed letters",
+  "mode": "puzzle",
+  "renderer": "pixels",
+  "start": {
+    "shape": [6, 8, 8],
+    "axes": ["b", "h", "w"],
+    "fill": { "image": "letters" }
+  },
+  "solution": [{ "op": "rearrange", "pattern": "b h w -> b w h" }],
+  "allowed_ops": ["rearrange", "reduce", "repeat"],
+  "hints": [
+    "The shape doesn't change, so look at the pictures: the six letters are still in order, but each one is flipped over the diagonal that runs from its top-left corner to its bottom-right corner.",
+    "The stem down the left side of n becomes a bar along the top of the target letter. What happens to the rows and columns inside each letter?"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "images-02",
+  "title": "Two rows of three",
+  "mode": "puzzle",
+  "renderer": "pixels",
+  "start": {
+    "shape": [6, 8, 8],
+    "axes": ["b", "h", "w"],
+    "fill": { "image": "letters" }
+  },
+  "solution": [
+    {
+      "op": "rearrange",
+      "pattern": "(b1 b2) h w -> (b1 h) (b2 w)",
+      "sizes": { "b1": 2 }
+    }
+  ],
+  "allowed_ops": ["rearrange", "reduce", "repeat"],
+  "hints": [
+    "The target is a grid of the letters, 2 rows of 3: e, i, n on top and o, p, s below.",
+    "Split b into 2 × 3. The first part picks the row of the grid, the second the column.",
+    "The grid row goes with h and the grid column with w. Inside each group, which changes slowest?"
+  ]
+}

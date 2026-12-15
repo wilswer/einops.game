@@ -1,0 +1,31 @@
+{
+  "id": "multi-02",
+  "title": "Blocky",
+  "mode": "puzzle",
+  "start": {
+    "shape": [4, 4],
+    "axes": ["h", "w"],
+    "fill": {
+      "values": [3, 11, 6, 2, 8, 5, 14, 9, 13, 1, 4, 10, 7, 12, 16, 15]
+    }
+  },
+  "solution": [
+    {
+      "op": "reduce",
+      "pattern": "(h h2) (w w2) -> h w",
+      "reduction": "max",
+      "sizes": { "h2": 2, "w2": 2 }
+    },
+    {
+      "op": "repeat",
+      "pattern": "h w -> (h h2) (w w2)",
+      "sizes": { "h2": 2, "w2": 2 }
+    }
+  ],
+  "allowed_ops": ["rearrange", "reduce", "repeat"],
+  "hints": [
+    "Each 2 × 2 block of the target holds one number four times: the largest number in that block of the start. 11 is the largest of 3, 11, 8 and 5.",
+    "Two steps: the first finds the largest number of each block, and the second copies each one back over its block.",
+    "The first step is \"Max pooling\" from Reducing, and the second is \"Zoom in\" from Repeating."
+  ]
+}

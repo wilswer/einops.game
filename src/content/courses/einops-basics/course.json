@@ -49,6 +49,22 @@
       "id": "combo",
       "title": "All in one call",
       "levels": ["combo-01", "combo-02", "combo-03", "combo-04", "combo-05"]
+    },
+    {
+      "id": "images",
+      "title": "Images",
+      "levels": [
+        "images-01",
+        "images-02",
+        "images-03",
+        "images-04",
+        "images-05"
+      ]
+    },
+    {
+      "id": "multi",
+      "title": "Multi-step puzzles",
+      "levels": ["multi-01", "multi-02", "multi-03", "multi-04", "multi-05"]
     }
   ]
 }

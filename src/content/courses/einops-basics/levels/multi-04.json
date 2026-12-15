@@ -1,0 +1,25 @@
+{
+  "id": "multi-04",
+  "title": "Best average, everywhere",
+  "mode": "puzzle",
+  "start": {
+    "shape": [2, 3, 4],
+    "axes": ["b", "h", "w"],
+    "fill": {
+      "values": [
+        20, 1, 3, 4, 9, 10, 8, 13, 2, 6, 5, 11, 24, 7, 21, 12, 17, 14, 23, 22,
+        16, 19, 15, 18
+      ]
+    }
+  },
+  "solution": [
+    { "op": "reduce", "pattern": "b h w -> b h", "reduction": "mean" },
+    { "op": "reduce", "pattern": "b h -> b", "reduction": "max" },
+    { "op": "repeat", "pattern": "b -> b h", "sizes": { "h": 3 } }
+  ],
+  "allowed_ops": ["rearrange", "reduce", "repeat"],
+  "hints": [
+    "This is \"Best average\" with one more step: the target has a row of 3 numbers for each image, all of them that image's best row mean.",
+    "Get to the target of \"Best average\" first. The last step then adds an axis of size 3: which op adds axes, and where does it go?"
+  ]
+}

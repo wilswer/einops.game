@@ -1,0 +1,18 @@
+{
+  "id": "images-01",
+  "title": "Spell it out",
+  "mode": "learn",
+  "renderer": "pixels",
+  "start": {
+    "shape": [6, 8, 8],
+    "axes": ["b", "h", "w"],
+    "fill": { "image": "letters" }
+  },
+  "solution": [{ "op": "rearrange", "pattern": "b h w -> h (b w)" }],
+  "allowed_ops": ["rearrange", "reduce", "repeat"],
+  "intro": "From here on, tensors are drawn as pictures instead of numbered tiles. Each number is one pixel: the smallest number in a tensor is white, the largest is black, and the numbers between are shades of gray.\n\nThe start is a batch of six 8 × 8 images of letters, with shape (6, 8, 8). Each pixel is 1 where a letter has ink and 0 where it has none, so the letters come out black on white.\n\nNothing else changes: the axes are `b`, `h` and `w`, and all three ops are available. A pattern that worked on numbers works the same on a picture.",
+  "hints": [
+    "The target is one picture 8 pixels tall and 48 wide: the six letters side by side, spelling einops.",
+    "Each row of the target runs through all six letters. Along that row, which changes slower: the letter, or the column inside it?"
+  ]
+}
