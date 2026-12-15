@@ -160,14 +160,6 @@ export const draggable: Action<HTMLElement, string> = (node, initial) => {
 
   function onPointerDown(e: PointerEvent) {
     if (!e.isPrimary || e.button !== 0) return;
-    // TEMPORARY experiment (?release): drop the touch's implicit capture.
-    if (
-      typeof location !== 'undefined' &&
-      location.search.includes('release') &&
-      node.hasPointerCapture?.(e.pointerId)
-    ) {
-      node.releasePointerCapture(e.pointerId);
-    }
     dragged = false;
     press = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
     window.addEventListener('pointermove', onPointerMove);
@@ -184,10 +176,7 @@ export const draggable: Action<HTMLElement, string> = (node, initial) => {
       selected.set(null);
       dragging.set(id);
     }
-    // TEMPORARY experiment (?nopd): skip this preventDefault.
-    if (typeof location === 'undefined' || !location.search.includes('nopd')) {
-      e.preventDefault(); // no text selection while dragging
-    }
+    e.preventDefault(); // no text selection while dragging
     ghost.style.translate = `${e.clientX - offset.x}px ${e.clientY - offset.y}px`;
     hover(targetAt(e.clientX, e.clientY)?.[0] ?? null);
   }
@@ -200,13 +189,7 @@ export const draggable: Action<HTMLElement, string> = (node, initial) => {
     // A click, if one follows, comes in this same task; later ones are real.
     dragged = true;
     setTimeout(() => (dragged = false));
-    const hit = targetAt(e.clientX, e.clientY);
-    // TEMPORARY experiment (?defer): change the page only after the touch ends.
-    if (typeof location !== 'undefined' && location.search.includes('defer')) {
-      setTimeout(() => hit?.[1].onDrop(id, e));
-    } else {
-      hit?.[1].onDrop(id, e);
-    }
+    targetAt(e.clientX, e.clientY)?.[1].onDrop(id, e);
   }
 
   function onPointerCancel(e: PointerEvent) {
